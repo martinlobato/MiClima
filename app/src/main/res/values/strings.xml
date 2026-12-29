@@ -403,4 +403,7 @@
     <string name="credits_subtitle">Autores y licencias</string>
     <string name="credits_intro">Las fotos están recortadas y retocadas para esta app. Cada una conserva la licencia de su autor.</string>
     <string name="action_back">Volver</string>
+    <string name="places_reorder">Arrastrar para reordenar</string>
+    <string name="places_move_up">Subir</string>
+    <string name="places_move_down">Bajar</string>
 </resources>

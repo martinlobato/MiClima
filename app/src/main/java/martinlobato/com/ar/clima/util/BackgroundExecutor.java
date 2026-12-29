@@ -13,6 +13,8 @@ import java.util.concurrent.Executors;
 public final class BackgroundExecutor {
 
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
+    /** Aparte del disco: una consulta lenta no puede frenar la lectura de la caché. */
+    private static final ExecutorService NETWORK = Executors.newFixedThreadPool(3);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private BackgroundExecutor() {
@@ -26,9 +28,18 @@ public final class BackgroundExecutor {
         void onResult(T value);
     }
 
-    /** Corre {@code task} en background y entrega el resultado en el hilo principal. */
+    /** Trabajo con disco (rápido) en background; el resultado llega en el hilo principal. */
     public static <T> void execute(final Task<T> task, final Result<T> callback) {
-        IO.execute(() -> {
+        submit(IO, task, callback);
+    }
+
+    /** Como {@link #execute}, para trabajo que sale a internet y puede tardar. */
+    public static <T> void network(final Task<T> task, final Result<T> callback) {
+        submit(NETWORK, task, callback);
+    }
+
+    private static <T> void submit(ExecutorService executor, final Task<T> task, final Result<T> callback) {
+        executor.execute(() -> {
             final T value = task.run();
             if (callback != null) {
                 MAIN.post(() -> callback.onResult(value));

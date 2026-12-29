@@ -167,7 +167,7 @@ public class ModelCompareActivity extends AppCompatActivity {
         binding.progress.setVisibility(View.VISIBLE);
         binding.errorState.setVisibility(View.GONE);
         binding.content.setVisibility(View.GONE);
-        BackgroundExecutor.execute(() -> {
+        BackgroundExecutor.network(() -> {
             try {
                 double[] coords = WeatherRepository.selectedCoordinates(app);
                 if (coords == null) return new LoadResult(null, null);

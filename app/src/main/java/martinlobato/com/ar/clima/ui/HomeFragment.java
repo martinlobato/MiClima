@@ -278,7 +278,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void fetch(final double lat, final double lon, @Nullable final String knownPlace) {
-        BackgroundExecutor.execute(() -> {
+        BackgroundExecutor.network(() -> {
             try {
                 String name = knownPlace != null ? knownPlace : LocationHelper.placeName(appCtx, lat, lon);
                 return new FetchResult(WeatherRepository.fetch(appCtx, cacheKey, lat, lon, name), null);
@@ -801,7 +801,7 @@ public class HomeFragment extends Fragment {
         if (normalsRequested) return;
         normalsRequested = true;
         final String key = cacheKey;
-        BackgroundExecutor.execute(() -> {
+        BackgroundExecutor.network(() -> {
             try {
                 double[] coords = place != null ? new double[]{place.latitude, place.longitude}
                         : Prefs.hasLastPlace(appCtx)

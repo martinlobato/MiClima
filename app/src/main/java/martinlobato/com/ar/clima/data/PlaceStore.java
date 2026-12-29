@@ -83,6 +83,18 @@ public final class PlaceStore {
         save(context, places);
     }
 
+    /** Mueve un lugar a otra posición de la lista; es también el orden de las páginas de Inicio. */
+    public static void move(Context context, long id, int position) {
+        List<Place> places = list(context);
+        for (int i = 0; i < places.size(); i++) {
+            if (places.get(i).id != id) continue;
+            Place place = places.remove(i);
+            places.add(Math.max(0, Math.min(places.size(), position)), place);
+            save(context, places);
+            return;
+        }
+    }
+
     /** Quita el lugar y su caché. Si era el seleccionado, se vuelve a la ubicación actual. */
     public static void remove(Context context, long id) {
         List<Place> places = list(context);

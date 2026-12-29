@@ -121,7 +121,7 @@ public final class WeatherRepository {
         wrapper.put("air", airRaw == null ? JSONObject.NULL : airRaw);
         wrapper.put("raw", raw);
         File dest = cacheFile(context, key);
-        File tmp = new File(dest.getPath() + ".tmp");
+        File tmp = new File(dest.getPath() + "." + Thread.currentThread().getId() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(wrapper.toString().getBytes(StandardCharsets.UTF_8));
         }
@@ -178,7 +178,7 @@ public final class WeatherRepository {
     }
 
     private static void writeText(File dest, String text) throws IOException {
-        File tmp = new File(dest.getPath() + ".tmp");
+        File tmp = new File(dest.getPath() + "." + Thread.currentThread().getId() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(text.getBytes(StandardCharsets.UTF_8));
         }

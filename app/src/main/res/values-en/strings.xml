@@ -371,4 +371,7 @@
     <string name="credits_subtitle">Authors and licenses</string>
     <string name="credits_intro">Photos are cropped and retouched for this app. Each one keeps its author’s license.</string>
     <string name="action_back">Back</string>
+    <string name="places_reorder">Drag to reorder</string>
+    <string name="places_move_up">Move up</string>
+    <string name="places_move_down">Move down</string>
 </resources>

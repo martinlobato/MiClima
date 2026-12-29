@@ -44,6 +44,8 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
 - `data/WeatherRepository` guarda la respuesta cruda en disco, **una caché por lugar**
   (`forecast_cache.json` para la ubicación actual, `forecast_p<id>.json` para cada lugar guardado);
   Inicio muestra primero la caché y actualiza si tiene más de 30 min.
+- Hilos: `util/BackgroundExecutor.execute` es para disco y `network` para todo lo que sale a internet;
+  no mezclarlos, porque una consulta lenta dejaría páginas vacías esperando la caché.
 - Lugares: `data/GeocodingApi` busca ciudades en `geocoding-api.open-meteo.com`; `data/PlaceStore`
   guarda los lugares y el seleccionado en SharedPreferences (JSON). Seleccionado null = ubicación
   actual del teléfono.
@@ -138,7 +140,9 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
 - `ui/PlacesFragment` (en `PlacesActivity`): búsqueda con demora de 500 ms, resultados para
   agregar y lista de lugares con clima actual, máx/mín de hoy y hora local (de la caché), botón
   "Ver en Google Maps" (intent `geo:` a Google Maps, con respaldo a otra app o a la web) y quitar
-  con deshacer. Elegir un lugar cierra la pantalla e Inicio abre su página. Un lugar guardado sin
+  con deshacer. Los guardados se reordenan arrastrando el asa (`ui/RowDragger`, `PlaceStore.move`;
+  con TalkBack, acciones Subir/Bajar); ese orden es el de las páginas de Inicio y la ubicación
+  actual queda siempre primera. Elegir un lugar cierra la pantalla e Inicio abre su página. Un lugar guardado sin
   caché vigente muestra "Sin datos todavía" y se baja en el momento (una vez por pantalla;
   `PlacesFragment.fetchMissingPlaces` se apaga en los tests para no salir a la red).
 - Contraste: el texto chico (etiquetas de celdas, viento y % de la tira) va a 12 sp y nunca se

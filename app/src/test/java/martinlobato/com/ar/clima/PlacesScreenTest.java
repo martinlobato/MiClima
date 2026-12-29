@@ -185,6 +185,64 @@ public class PlacesScreenTest {
         }
     }
 
+    private static void touch(View handle, int action, float rawY) {
+        android.view.MotionEvent e = android.view.MotionEvent.obtain(0, 0, action, 10, rawY, 0);
+        handle.dispatchTouchEvent(e);
+        e.recycle();
+    }
+
+    @Test
+    public void draggingAPlaceChangesTheOrderOfTheListAndOfThePages() throws Exception {
+        PlaceStore.select(ctx, LA_RIOJA);
+        try (ActivityScenario<MainActivity> home = ActivityScenario.launch(MainActivity.class)) {
+            settle();
+            home.moveToState(androidx.lifecycle.Lifecycle.State.CREATED); // detrás de Lugares
+            try (ActivityScenario<PlacesActivity> scenario = ActivityScenario.launch(PlacesActivity.intent(ctx, false))) {
+                settle();
+                scenario.onActivity(a -> {
+                    LinearLayout list = a.findViewById(R.id.listPlaces);
+                    // La ubicación actual no se mueve.
+                    assertEquals(View.GONE, list.getChildAt(0).findViewById(R.id.ivPlaceDrag).getVisibility());
+                    View handle = list.getChildAt(1).findViewById(R.id.ivPlaceDrag);
+                    assertEquals(View.VISIBLE, handle.getVisibility());
+                    touch(handle, android.view.MotionEvent.ACTION_DOWN, 0);
+                    // Un movimiento chico no cambia nada.
+                    touch(handle, android.view.MotionEvent.ACTION_MOVE, 20);
+                    touch(handle, android.view.MotionEvent.ACTION_UP, 20);
+                    assertEquals("Ciudad de La Rioja", name(list, 1));
+                    handle = list.getChildAt(1).findViewById(R.id.ivPlaceDrag);
+                    touch(handle, android.view.MotionEvent.ACTION_DOWN, 0);
+                    touch(handle, android.view.MotionEvent.ACTION_MOVE, list.getChildAt(1).getHeight() * 0.8f);
+                    TestData.saveScreenshot(a.getWindow().getDecorView(), "places-drag");
+                    touch(handle, android.view.MotionEvent.ACTION_UP, list.getChildAt(1).getHeight() * 0.8f);
+                });
+                settle();
+                scenario.onActivity(a -> {
+                    LinearLayout list = a.findViewById(R.id.listPlaces);
+                    assertEquals("Chilecito", name(list, 1));
+                    assertEquals("Ciudad de La Rioja", name(list, 2));
+                    // Y de vuelta hacia arriba, con más recorrido del que hay.
+                    View handle = list.getChildAt(2).findViewById(R.id.ivPlaceDrag);
+                    touch(handle, android.view.MotionEvent.ACTION_DOWN, 5000);
+                    touch(handle, android.view.MotionEvent.ACTION_MOVE, 0);
+                    touch(handle, android.view.MotionEvent.ACTION_UP, 0);
+                    assertEquals(LA_RIOJA.id, PlaceStore.list(ctx).get(0).id);
+                });
+                PlaceStore.move(ctx, LA_RIOJA.id, 1);
+            }
+            // Al volver, Inicio respeta el orden nuevo y sigue en el lugar que se estaba viendo.
+            home.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
+            settle();
+            home.onActivity(a -> {
+                ViewPager2 pager = a.findViewById(R.id.pager);
+                assertEquals(2, pager.getCurrentItem());
+                assertEquals(CHILECITO.id, pager.getAdapter().getItemId(1));
+                assertEquals("Ciudad de La Rioja", text(page(a, LA_RIOJA.id), R.id.tvPlace));
+                assertEquals(LA_RIOJA.id, PlaceStore.selected(ctx).id);
+            });
+        }
+    }
+
     @Test
     public void deletingAPlaceRemovesItsRow() throws Exception {
         try (ActivityScenario<PlacesActivity> scenario = ActivityScenario.launch(PlacesActivity.intent(ctx, false))) {

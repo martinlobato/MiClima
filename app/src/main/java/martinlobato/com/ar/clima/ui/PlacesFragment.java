@@ -19,6 +19,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.color.MaterialColors;
@@ -57,7 +58,13 @@ public class PlacesFragment extends Fragment {
     private static final long SEARCH_DELAY_MS = 500;
     private static final int MIN_QUERY_LENGTH = 2;
 
+    /** La primera fila es la ubicación actual, que siempre va arriba. */
+    private static final int FIXED_ROWS = 1;
+
     private FragmentPlacesBinding binding;
+    private RowDragger dragger;
+    /** Llegaron datos mientras se arrastraba una fila: se redibuja al soltarla. */
+    private boolean renderPending;
     private Context appCtx;
     private UnitFormat uf = UnitFormat.metric();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -121,6 +128,14 @@ public class PlacesFragment extends Fragment {
         });
         binding.btnClearSearch.setOnClickListener(v -> binding.etSearch.setText(""));
 
+        dragger = new RowDragger(binding.getRoot(), binding.listPlaces, FIXED_ROWS, (from, to) -> {
+            if (binding == null) return;
+            if (from != to) {
+                movePlace(from - FIXED_ROWS, to - FIXED_ROWS);
+            } else if (renderPending) {
+                renderPlaces();
+            }
+        });
         renderPlaces();
 
         if (savedInstanceState == null && getArguments() != null && getArguments().getBoolean(ARG_SEARCH, false)) {
@@ -149,7 +164,7 @@ public class PlacesFragment extends Fragment {
         final int token = ++searchToken;
         final String language = Locale.getDefault().getLanguage();
         binding.progressSearch.setVisibility(View.VISIBLE);
-        BackgroundExecutor.execute(() -> {
+        BackgroundExecutor.network(() -> {
             try {
                 return GeocodingApi.search(query, language);
             } catch (Exception e) {
@@ -214,6 +229,11 @@ public class PlacesFragment extends Fragment {
     }
 
     private void renderPlaces() {
+        if (dragger.isDragging()) {
+            renderPending = true;
+            return;
+        }
+        renderPending = false;
         final List<Place> places = PlaceStore.list(appCtx);
         final Place selected = PlaceStore.selected(appCtx);
         binding.listPlaces.removeAllViews();
@@ -246,6 +266,7 @@ public class PlacesFragment extends Fragment {
             row.btnPlaceAction.setVisibility(View.VISIBLE);
             row.btnPlaceAction.setOnClickListener(v -> delete(place));
             showMapButton(row, place.latitude, place.longitude, place.name);
+            if (places.size() > 1) setupReorder(row, places.indexOf(place), places.size());
             binding.listPlaces.addView(row.getRoot());
             rows.put(place.cacheKey(), row);
             byKey.put(place.cacheKey(), place);
@@ -305,6 +326,30 @@ public class PlacesFragment extends Fragment {
                 row.tvPlaceTime.setVisibility(View.VISIBLE);
             }
         });
+    }
+
+    /** Asa para arrastrar la fila y, para lectores de pantalla, acciones de subir y bajar. */
+    private void setupReorder(ItemPlaceBinding row, final int index, int count) {
+        row.ivPlaceDrag.setVisibility(View.VISIBLE);
+        dragger.attach(row.ivPlaceDrag, row.getRoot());
+        if (index > 0) {
+            ViewCompat.addAccessibilityAction(row.placeCard, getString(R.string.places_move_up), (v, args) -> {
+                movePlace(index, index - 1);
+                return true;
+            });
+        }
+        if (index < count - 1) {
+            ViewCompat.addAccessibilityAction(row.placeCard, getString(R.string.places_move_down), (v, args) -> {
+                movePlace(index, index + 1);
+                return true;
+            });
+        }
+    }
+
+    private void movePlace(int from, int to) {
+        List<Place> places = PlaceStore.list(appCtx);
+        if (from >= 0 && from < places.size()) PlaceStore.move(appCtx, places.get(from).id, to);
+        renderPlaces();
     }
 
     /** Botón "Ver en Google Maps": abre el punto en Maps, o en otra app de mapas si no está. */
@@ -384,7 +429,7 @@ public class PlacesFragment extends Fragment {
     /** Baja el clima de un lugar guardado que no tiene datos y vuelve a dibujar la lista. */
     private void fetchMissing(final Place place) {
         if (!fetchMissingPlaces || !fetchAttempted.add(place.cacheKey())) return;
-        BackgroundExecutor.execute(() -> {
+        BackgroundExecutor.network(() -> {
             try {
                 return WeatherRepository.fetch(appCtx, place.cacheKey(), place.latitude,
                         place.longitude, place.name) != null;
