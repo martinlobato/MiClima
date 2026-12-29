@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Escala tipográfica: 128 / 64 / 32 / 20 / 16 / 14 / 12. No usar otros tamaños. -->
+    <style name="Text.MiClima" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">24sp</item>
+    </style>
+    <!-- La temperatura va en dp: ya es enorme y con letra del sistema agrandada no entraría. -->
+    <style name="Text.MiClima.Display">
+        <item name="android:textSize">128dp</item>
+        <item name="lineHeight">128dp</item>
+        <item name="android:fontFamily">sans-serif-thin</item>
+        <item name="android:letterSpacing">-0.04</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Text.MiClima.DisplaySmall">
+        <item name="android:textSize">64dp</item>
+        <item name="lineHeight">64dp</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Text.MiClima.Headline">
+        <item name="android:textSize">32sp</item>
+        <item name="lineHeight">40sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.MiClima.Title">
+        <item name="android:textSize">20sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.MiClima.Body" />
+    <style name="Text.MiClima.BodyStrong">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Text.MiClima.Label">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <style name="Text.MiClima.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <!-- Título de sección, fuera de la tarjeta. -->
+    <style name="Text.MiClima.Section">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:layout_marginStart">24dp</item>
+        <item name="android:layout_marginEnd">24dp</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+    <!-- Título dentro de una tarjeta de vidrio. -->
+    <style name="Text.MiClima.GlassTitle">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:layout_marginBottom">16dp</item>
+    </style>
+
+    <!-- Tarjeta de vidrio de Inicio: transparente, el fondo lo dibuja SkyView (por el tag). -->
+    <style name="Glass" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">16dp</item>
+        <item name="android:tag">@string/glass_tag</item>
+    </style>
+
+    <!-- Tarjeta común de las demás pantallas. -->
+    <style name="Card.MiClima" parent="Widget.Material3.CardView.Outlined">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+</resources>

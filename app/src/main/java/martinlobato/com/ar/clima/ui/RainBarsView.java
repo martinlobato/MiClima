@@ -40,7 +40,7 @@ public class RainBarsView extends View {
                 com.google.android.material.R.attr.colorSurfaceContainerHigh));
         textPaint.setColor(MaterialColors.getColor(this,
                 com.google.android.material.R.attr.colorOnSurfaceVariant));
-        textPaint.setTextSize(11 * getResources().getDisplayMetrics().scaledDensity);
+        textPaint.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity);
         textPaint.setTextAlign(Paint.Align.CENTER);
         gridPaint.setColor(MaterialColors.getColor(this,
                 com.google.android.material.R.attr.colorOutlineVariant));

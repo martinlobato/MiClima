@@ -13,6 +13,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -75,6 +77,7 @@ public class DayDetailActivity extends AppCompatActivity {
 
     private ActivityDayDetailBinding binding;
     private Forecast forecast;
+    private String place;
     private long dayTime;
     private int dayIndex;
     private int todayIndex;
@@ -96,23 +99,29 @@ public class DayDetailActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         setTheme(ThemeUtils.resolveThemeRes(this));
+        EdgeToEdge.enable(this, SystemBarStyle.dark(android.graphics.Color.TRANSPARENT));
         super.onCreate(savedInstanceState);
         binding = ActivityDayDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        setSupportActionBar(binding.toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-        binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.btnBack.setOnClickListener(v -> finish());
 
-        // Con edge-to-edge el contenido llega hasta abajo: se deja libre la barra de navegación.
-        final int basePadding = binding.scroll.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(binding.scroll, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), basePadding + bars.bottom);
+        // La foto llega hasta detrás de la barra de estado; el contenido deja libres las dos barras.
+        final int barHeight = dp(64);
+        final int heroPadding = binding.dayHero.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout());
+            binding.topBar.setPadding(dp(8) + bars.left, bars.top, dp(8) + bars.right, 0);
+            binding.dayHero.setPadding(binding.dayHero.getPaddingLeft(), bars.top + barHeight,
+                    binding.dayHero.getPaddingRight(), binding.dayHero.getPaddingBottom());
+            binding.scroll.setPadding(bars.left, 0, bars.right, bars.bottom);
             return insets;
         });
+        binding.dayHero.setPadding(binding.dayHero.getPaddingLeft(), barHeight + heroPadding / 3,
+                binding.dayHero.getPaddingRight(), binding.dayHero.getPaddingBottom());
+        binding.scroll.setOnScrollChangeListener(
+                (androidx.core.widget.NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> updateTopBar());
 
         dayTime = getIntent().getLongExtra(EXTRA_DAY_TIME, System.currentTimeMillis());
         if (savedInstanceState != null) {
@@ -148,7 +157,7 @@ public class DayDetailActivity extends AppCompatActivity {
             hourFmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
             hourFmt.setTimeZone(forecast.timeZone());
             todayIndex = forecast.dayIndexAt(System.currentTimeMillis());
-            binding.toolbar.setTitle(forecast.place != null ? forecast.place : getString(R.string.place_unknown));
+            place = forecast.place != null ? forecast.place : getString(R.string.place_unknown);
             binding.content.setVisibility(View.VISIBLE);
             showDay(forecast.dayIndexAt(dayTime));
         });
@@ -236,16 +245,22 @@ public class DayDetailActivity extends AppCompatActivity {
             title = name.isEmpty() ? name : name.substring(0, 1).toUpperCase(Locale.getDefault()) + name.substring(1);
         }
         binding.tvDayTitle.setText(title);
-        binding.tvDayDate.setText(longDate.format(date));
+        binding.tvDayDate.setText(getString(R.string.fmt_info, place, longDate.format(date)));
 
         // No se navega hacia días ya pasados que puedan quedar en una caché vieja.
         setNavEnabled(binding.btnPrevDay, dayIndex > todayIndex);
         setNavEnabled(binding.btnNextDay, dayIndex < d.size() - 1);
 
-        binding.ivDayIcon.setImageResource(WeatherCode.icon(d.code[dayIndex], true));
+        binding.ivDayIcon.setImageDrawable(AppCompatResources.getDrawable(SkyTheme.wrap(this),
+                WeatherCode.icon(d.code[dayIndex], true)));
         binding.tvDayCondition.setText(WeatherCode.description(d.code[dayIndex]));
-        binding.tvDayHiLo.setText(getString(R.string.info_hi_lo,
+        binding.tvDayMax.setText(uf.temp(d.tempMax[dayIndex]));
+        binding.tvDayMax.setContentDescription(getString(R.string.info_hi_lo,
                 uf.temp(d.tempMax[dayIndex]), uf.temp(d.tempMin[dayIndex])));
+        binding.tvDayMin.setText(uf.temp(d.tempMin[dayIndex]));
+        binding.tvDayMin.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        binding.daySky.setScene(Scene.ofDay(forecast, dayIndex));
+        updateTopBar();
 
         long sunrise = d.sunrise[dayIndex];
         long sunset = d.sunset[dayIndex];
@@ -289,6 +304,27 @@ public class DayDetailActivity extends AppCompatActivity {
         binding.tvDayMoonTimes.setText(getString(R.string.fmt_moon_times,
                 moonTimes.rise > 0 ? hourFmt.format(new Date(moonTimes.rise)) : Fmt.DASH,
                 moonTimes.set > 0 ? hourFmt.format(new Date(moonTimes.set)) : Fmt.DASH));
+    }
+
+    /** La barra fija toma el tono del cielo a medida que el encabezado se va por arriba. */
+    private void updateTopBar() {
+        Scene scene = binding.daySky.getScene();
+        if (scene == null) return;
+        float covered = Math.min(1f, binding.scroll.getScrollY() / (float) dp(96));
+        binding.topBar.setBackgroundColor(ScenePhotos.withAlpha(
+                ColorUtils.blendARGB(scene.glass, scene.dark, 0.35f), covered));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        binding.daySky.setRunning(true);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        binding.daySky.setRunning(false);
     }
 
     /** "24° (+3°)": el valor normal y cuánto se aparta el pronóstico de ese día. */
@@ -530,11 +566,11 @@ public class DayDetailActivity extends AppCompatActivity {
 
         // Encabezado.
         LinearLayout fixedHeader = newRow(dp(48), 0);
-        fixedHeader.addView(newCell(getString(R.string.col_hour), dp(92), variant, true, 11.5f));
+        fixedHeader.addView(newCell(getString(R.string.col_hour), dp(92), variant, true, 12));
         binding.tableFixed.addView(fixedHeader);
         LinearLayout header = newRow(dp(48), 0);
         for (String title : headers) {
-            header.addView(newCell(title, dp(60), variant, true, 11.5f));
+            header.addView(newCell(title, dp(60), variant, true, 12));
         }
         binding.tableScroll.addView(header);
 
@@ -542,17 +578,17 @@ public class DayDetailActivity extends AppCompatActivity {
             int i = hours[row];
             int background = i == nowHour ? highlight : (row % 2 == 0 ? stripe : 0);
 
-            LinearLayout fixed = newRow(dp(42), background);
+            LinearLayout fixed = newRow(dp(40), background);
             fixed.setGravity(Gravity.CENTER_VERTICAL);
-            TextView hour = newCell(hourFmt.format(new Date(h.time[i])), dp(58), onSurface, true, 13.5f);
+            TextView hour = newCell(hourFmt.format(new Date(h.time[i])), dp(58), onSurface, true, 14);
             fixed.addView(hour);
             ImageView icon = new ImageView(this);
-            icon.setLayoutParams(new LinearLayout.LayoutParams(dp(22), dp(22)));
+            icon.setLayoutParams(new LinearLayout.LayoutParams(dp(24), dp(24)));
             icon.setImageResource(WeatherCode.icon(h.code[i], h.isDay[i]));
             icon.setContentDescription(getString(WeatherCode.description(h.code[i])));
             fixed.addView(icon);
             View spacer = new View(this);
-            spacer.setLayoutParams(new LinearLayout.LayoutParams(dp(12), 1));
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(dp(8), 1));
             fixed.addView(spacer);
             binding.tableFixed.addView(fixed);
 
@@ -570,9 +606,9 @@ public class DayDetailActivity extends AppCompatActivity {
                     uf.pressureNumber(h.pressure[i]),
                     percent(h.cloud[i]),
                     uf.distanceNumber(h.visibility[i] / 1000.0)};
-            LinearLayout line = newRow(dp(42), background);
+            LinearLayout line = newRow(dp(40), background);
             for (int c = 0; c < cells.length; c++) {
-                line.addView(newCell(cells[c], dp(60), onSurface, c == 0, 13.5f));
+                line.addView(newCell(cells[c], dp(60), onSurface, c == 0, 14));
             }
             binding.tableScroll.addView(line);
         }

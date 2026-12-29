@@ -175,8 +175,7 @@ public class PlacesScreenTest {
                 assertEquals(LA_RIOJA.id, PlaceStore.selected(ctx).id);
                 assertEquals("Ciudad de La Rioja", text(page(a, LA_RIOJA.id), R.id.tvPlace));
                 // Ajustes está en la barra de título; la barra inferior tiene lista y búsqueda.
-                assertNotNull(((androidx.appcompat.widget.Toolbar) a.findViewById(R.id.toolbar))
-                        .getMenu().findItem(R.id.action_settings));
+                assertNotNull(page(a, LA_RIOJA.id).findViewById(R.id.btnSettings));
                 a.findViewById(R.id.btnSearch).performClick();
                 Intent sent = ((ShadowActivity) Shadow.extract(a)).getNextStartedActivity();
                 assertEquals(PlacesActivity.class.getName(), sent.getComponent().getClassName());

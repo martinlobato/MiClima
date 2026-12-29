@@ -110,11 +110,11 @@ public class AlertsActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(0, Math.round(6 * density), 0, Math.round(6 * density));
+        row.setPadding(0, Math.round(8 * density), 0, Math.round(8 * density));
 
         final MaterialSwitch toggle = new MaterialSwitch(this);
         toggle.setText(NAMES[type.ordinal()]);
-        toggle.setTextSize(14);
+        toggle.setTextSize(16);
         toggle.setTypeface(toggle.getTypeface(), android.graphics.Typeface.BOLD);
         toggle.setMinHeight(Math.round(48 * density));
         toggle.setChecked(Prefs.isAlertEnabled(appCtx, type) && RainNotifier.canNotify(appCtx));
@@ -124,7 +124,7 @@ public class AlertsActivity extends AppCompatActivity {
         final TextView rule = new TextView(this);
         rule.setTextColor(com.google.android.material.color.MaterialColors.getColor(
                 binding.getRoot(), com.google.android.material.R.attr.colorOnSurfaceVariant));
-        rule.setTextSize(13.5f);
+        rule.setTextSize(14);
         rule.setGravity(Gravity.CENTER_VERTICAL);
         rule.setMinHeight(Math.round(32 * density));
         rule.setBackgroundResource(resolveSelectable());

@@ -59,6 +59,8 @@ public class HomeFragment extends Fragment {
     private static final long STALE_MS = 30 * 60_000L;
 
     private FragmentHomeBinding binding;
+    /** Contexto con el tema del cielo (blanco sobre oscuro), para colores y filas. */
+    private Context sky;
     private Context appCtx;
     private Forecast forecast;
     private boolean refreshing;
@@ -110,7 +112,9 @@ public class HomeFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        binding = FragmentHomeBinding.inflate(inflater, container, false);
+        // Todo lo de esta pantalla va sobre la foto: se infla con el tema del cielo.
+        sky = SkyTheme.wrap(requireContext());
+        binding = FragmentHomeBinding.inflate(inflater.cloneInContext(sky), container, false);
         return binding.getRoot();
     }
 
@@ -122,8 +126,16 @@ public class HomeFragment extends Fragment {
         place = placeFromArguments();
         cacheKey = place == null ? WeatherRepository.KEY_CURRENT_LOCATION : place.cacheKey();
 
-        binding.swipeRefresh.setColorSchemeColors(
-                MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary));
+        binding.swipeRefresh.setColorSchemeResources(R.color.sky_on);
+        binding.swipeRefresh.setProgressBackgroundColorSchemeResource(R.color.sky_ink);
+        binding.btnSettings.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).openSettings();
+        });
+        binding.btnAllDays.setOnClickListener(v -> {
+            showAllDays = !showAllDays;
+            if (forecast != null) renderDaily(forecast, forecast.dayIndexAt(System.currentTimeMillis()));
+        });
+        setupSky();
         binding.swipeRefresh.setOnRefreshListener(this::refresh);
 
         setupHourlyStrip();
@@ -143,6 +155,54 @@ public class HomeFragment extends Fragment {
         });
     }
 
+    /** Cielo de fondo: se redibuja al desplazar o al cambiar el contenido. */
+    private void setupSky() {
+        if (getActivity() instanceof MainActivity) applySystemBars(((MainActivity) getActivity()).systemBars());
+        binding.scroll.setOnScrollChangeListener(
+                (androidx.core.widget.NestedScrollView.OnScrollChangeListener)
+                        (v, x, y, oldX, oldY) -> binding.sky.setScrolled(y));
+        binding.content.addOnLayoutChangeListener(
+                (v, l, t, r, b, ol, ot, or, ob) -> {
+                    if (binding != null) binding.sky.invalidate();
+                });
+    }
+
+    private void showScene(Scene scene) {
+        binding.sky.setScene(scene);
+        binding.sky.attachGlass(binding.swipeRefresh, (ViewGroup) binding.scroll.getChildAt(0));
+        if (isResumed() && getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).showSceneTone(scene);
+        }
+    }
+
+    /** Deja libres la barra de estado (arriba) y la barra flotante con la de navegación (abajo). */
+    public void applySystemBars(androidx.core.graphics.Insets bars) {
+        if (binding == null) return;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) binding.swipeRefresh.getLayoutParams();
+        if (lp.topMargin != bars.top) {
+            lp.topMargin = bars.top;
+            binding.swipeRefresh.setLayoutParams(lp);
+        }
+        int bottom = bars.bottom + Math.round(96 * getResources().getDisplayMetrics().density);
+        binding.scroll.getChildAt(0).setPadding(bars.left, 0, bars.right, bottom);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (binding == null) return;
+        binding.sky.setRunning(true);
+        if (binding.sky.getScene() != null && getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).showSceneTone(binding.sky.getScene());
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (binding != null) binding.sky.setRunning(false);
+    }
+
     private void setupHourlyStrip() {
         hourlyLayout = new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
         binding.rvHourly.setLayoutManager(hourlyLayout);
@@ -152,7 +212,7 @@ public class HomeFragment extends Fragment {
 
         // Alto exacto = alto de una celda de hora, para que las fichas de día (match_parent)
         // ocupen toda la tira; con wrap_content quedarían achicadas arriba.
-        ItemHourBinding probe = ItemHourBinding.inflate(getLayoutInflater(), binding.rvHourly, false);
+        ItemHourBinding probe = ItemHourBinding.inflate(LayoutInflater.from(sky), binding.rvHourly, false);
         probe.tvHour.setText("00:00");
         probe.tvTemp.setText("00°");
         probe.tvRain.setText("00%");
@@ -269,6 +329,7 @@ public class HomeFragment extends Fragment {
 
     private void showEmpty(int titleRes, int descRes, boolean askPermission) {
         if (forecast != null) return; // hay datos en pantalla: no taparlos
+        showScene(Scene.DUSK);
         binding.content.setVisibility(View.GONE);
         binding.emptyState.setVisibility(View.VISIBLE);
         binding.tvEmptyDetail.setVisibility(View.GONE);
@@ -324,12 +385,11 @@ public class HomeFragment extends Fragment {
                 f.fetchedAt, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE)
                 .toString().toLowerCase(Locale.getDefault());
         binding.tvStatus.setText(getString(R.string.status_updated_model, ago, f.model.label));
-        binding.ivCurrentIcon.setImageResource(WeatherCode.icon(code, isDay));
         binding.tvCurrentTemp.setText(uf.temp(temp));
         binding.tvCondition.setText(WeatherCode.description(code));
-        binding.tvFeelsLike.setText(getString(R.string.feels_like, uf.temp(apparent)));
-        binding.tvHiLo.setText(getString(R.string.hi_lo,
-                uf.temp(d.tempMax[dayIdx]), uf.temp(d.tempMin[dayIdx])));
+        binding.tvFeelsLike.setText(getString(R.string.fmt_info, getString(R.string.feels_like, uf.temp(apparent)),
+                getString(R.string.hi_lo, uf.temp(d.tempMax[dayIdx]), uf.temp(d.tempMin[dayIdx]))));
+        binding.tvHeadline.setText(headline(f, now, hourIdx, dayIdx));
 
         binding.tvHourlyTitle.setText(getString(R.string.section_hourly, d.size()));
         hourlyAdapter.submit(f, hourIdx, uf);
@@ -339,8 +399,8 @@ public class HomeFragment extends Fragment {
         String[] compass = getResources().getStringArray(R.array.compass_points);
         String[] uvLevels = getResources().getStringArray(R.array.uv_levels);
         double uv = h.uv[hourIdx];
-        int rainColor = ContextCompat.getColor(requireContext(), R.color.wx_rain);
-        int cloudColor = ContextCompat.getColor(requireContext(), R.color.wx_cloud);
+        int rainColor = ContextCompat.getColor(sky, R.color.wx_rain);
+        int cloudColor = ContextCompat.getColor(sky, R.color.wx_cloud);
         int primary = MaterialColors.getColor(binding.getRoot(), androidx.appcompat.R.attr.colorPrimary);
         // La presión sube o baja: se compara con 3 h antes (±1 hPa para no marcar ruido).
         int trend = 0;
@@ -355,30 +415,30 @@ public class HomeFragment extends Fragment {
 
         binding.gridDetails.removeAllViews();
         // La sensación ya está en la tarjeta principal: acá va la probabilidad de lluvia.
-        ItemDataCellBinding[] r = addCellRow(binding.gridDetails,
+        ItemDataCellBinding[] r = addGlassRow(binding.gridDetails,
                 R.string.label_rain_next_hour, UnitFormat.percent(rainNext),
                 R.string.label_humidity, UnitFormat.percent(humidity));
         r[0].gauge.set(GaugeView.Mode.RING, rainNext / 100, rainColor);
         r[1].gauge.set(GaugeView.Mode.RING, humidity / 100, primary);
-        r = addCellRow(binding.gridDetails,
+        r = addGlassRow(binding.gridDetails,
                 R.string.label_wind, Double.isNaN(wind) || Double.isNaN(windDir) ? uf.wind(wind)
                         : uf.wind(wind) + " " + compass[Fmt.compassIndex(windDir)],
                 R.string.label_gusts, uf.wind(gusts));
         r[0].gauge.setCompass(windDir);
         r[1].gauge.setScale(gusts / 100, GaugeView.WIND_COLORS, GaugeView.WIND_STOPS);
-        r = addCellRow(binding.gridDetails,
+        r = addGlassRow(binding.gridDetails,
                 R.string.label_uv, Double.isNaN(uv) ? Fmt.DASH
                         : getString(R.string.fmt_uv, Fmt.round(uv), uvLevels[Fmt.uvLevel(uv)]),
                 R.string.label_pressure, pressureText);
         r[0].gauge.setScale(uv / 11, GaugeView.UV_COLORS, GaugeView.UV_STOPS);
         r[1].gauge.set(GaugeView.Mode.NEEDLE, (pressure - 980) / 60, primary).setTrend(trend);
-        r = addCellRow(binding.gridDetails,
+        r = addGlassRow(binding.gridDetails,
                 R.string.label_visibility, uf.distance(visKm),
                 R.string.label_dew_point, uf.temp(h.dewPoint[hourIdx]));
         r[0].gauge.set(GaugeView.Mode.BAR, visKm / 20, primary);
         r[1].gauge.set(GaugeView.Mode.THERMO, TempColors.fraction(h.dewPoint[hourIdx]),
                 TempColors.forCelsius(h.dewPoint[hourIdx]));
-        r = addCellRow(binding.gridDetails,
+        r = addGlassRow(binding.gridDetails,
                 R.string.label_cloud_cover, UnitFormat.percent(cloud),
                 R.string.label_precip_today, uf.precip(d.precipSum[dayIdx]));
         r[0].gauge.set(GaugeView.Mode.RING, cloud / 100, cloudColor);
@@ -386,7 +446,7 @@ public class HomeFragment extends Fragment {
         r[1].gauge.set(GaugeView.Mode.GLASS, d.precipSum[dayIdx] / 20, rainColor);
 
         renderRainSoon(f, hourIdx);
-        renderHighlights(f, now, hourIdx);
+        renderHighlights(f, now);
         renderNormal();
         loadNormals();
         renderBest(f, now);
@@ -396,6 +456,61 @@ public class HomeFragment extends Fragment {
         renderDaily(f, dayIdx);
         renderSun(f, dayIdx);
         renderMoon(f, now, dayIdx);
+        showScene(Scene.of(code, isDay, now, d.sunrise[dayIdx], d.sunset[dayIdx]));
+    }
+
+    // ---------------------------------------------------------------- frase destacada
+
+    private static boolean wet(Forecast.Hourly h, int i) {
+        return h.precipProb[i] >= 50 || h.precip[i] >= 0.5;
+    }
+
+    private static boolean snowy(double code) {
+        return (code >= 71 && code <= 77) || code == 85 || code == 86;
+    }
+
+    /**
+     * Lo más útil para decidir algo ahora, en una frase: si llueve, cuándo para; si va a llover,
+     * desde cuándo; cerca del amanecer o el atardecer, cuánto falta; y si no, cuándo vuelve a llover.
+     */
+    private String headline(Forecast f, long now, int hourIdx, int dayIdx) {
+        Forecast.Hourly h = f.hourly;
+        SimpleDateFormat hourFmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        hourFmt.setTimeZone(f.timeZone());
+        int end = Math.min(h.size(), hourIdx + RAIN_HOURS);
+        if (wet(h, hourIdx)) {
+            boolean snow = snowy(h.code[hourIdx]);
+            for (int i = hourIdx + 1; i < end; i++) {
+                if (wet(h, i)) continue;
+                return getString(snow ? R.string.headline_snow_until : R.string.headline_rain_until,
+                        hourFmt.format(new Date(h.time[i])));
+            }
+            return getString(snow ? R.string.headline_snow_all_day : R.string.headline_rain_all_day);
+        }
+        for (int i = hourIdx + 1; i < end; i++) {
+            if (!wet(h, i)) continue;
+            boolean snow = snowy(h.code[i]);
+            return getString(snow ? R.string.headline_snow_from : R.string.headline_rain_from,
+                    hourFmt.format(new Date(h.time[i])));
+        }
+        long toSunset = f.daily.sunset[dayIdx] - now;
+        long toSunrise = f.daily.sunrise[dayIdx] - now;
+        if (toSunset > DateUtils.MINUTE_IN_MILLIS && toSunset <= Scene.TWILIGHT_MS) {
+            return getString(R.string.headline_sunset, (int) (toSunset / DateUtils.MINUTE_IN_MILLIS));
+        }
+        if (toSunrise > DateUtils.MINUTE_IN_MILLIS && toSunrise <= Scene.TWILIGHT_MS) {
+            return getString(R.string.headline_sunrise, (int) (toSunrise / DateUtils.MINUTE_IN_MILLIS));
+        }
+        SimpleDateFormat dayFmt = new SimpleDateFormat("EEEE", Locale.getDefault());
+        dayFmt.setTimeZone(f.timeZone());
+        // Hasta una semana: más lejos el nombre del día sería ambiguo y el pronóstico, flojo.
+        for (int i = dayIdx + 1; i < f.daily.size() && i < dayIdx + 7; i++) {
+            if (f.daily.precipProbMax[i] >= 50 || f.daily.precipSum[i] >= 1) {
+                return i == dayIdx + 1 ? getString(R.string.headline_rain_tomorrow)
+                        : getString(R.string.headline_dry_until, dayFmt.format(new Date(f.daily.time[i])));
+            }
+        }
+        return getString(R.string.headline_dry);
     }
 
     // ---------------------------------------------------------------- mejor momento
@@ -406,15 +521,15 @@ public class HomeFragment extends Fragment {
 
     private void setupActivityChips() {
         android.content.res.ColorStateList background =
-                androidx.appcompat.content.res.AppCompatResources.getColorStateList(requireContext(), R.color.chip_bg);
+                androidx.appcompat.content.res.AppCompatResources.getColorStateList(sky, R.color.chip_bg);
         android.content.res.ColorStateList text =
-                androidx.appcompat.content.res.AppCompatResources.getColorStateList(requireContext(), R.color.chip_text);
+                androidx.appcompat.content.res.AppCompatResources.getColorStateList(sky, R.color.chip_text);
         android.content.res.ColorStateList stroke = android.content.res.ColorStateList.valueOf(
                 MaterialColors.getColor(binding.getRoot(), com.google.android.material.R.attr.colorOutlineVariant));
         String current = Prefs.getBestActivity(appCtx);
         for (int i = 0; i < ACTIVITIES.length; i++) {
             final ActivityAdvisor.Activity activity = ACTIVITIES[i];
-            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(requireContext());
+            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(sky);
             chip.setId(View.generateViewId());
             chip.setText(ACTIVITY_LABELS[i]);
             chip.setCheckable(true);
@@ -764,9 +879,8 @@ public class HomeFragment extends Fragment {
             tv.setText("");
             return;
         }
-        tv.setText(getString(R.string.fmt_rain_drop, UnitFormat.percent(prob)));
-        tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.wx_rain));
-        tv.setAlpha(prob >= 60 ? 1f : 0.8f);
+        tv.setText(UnitFormat.percent(prob));
+        tv.setTextColor(ContextCompat.getColor(sky, R.color.wx_rain));
         tv.setTypeface(null, prob >= 60 ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
     }
 
@@ -812,28 +926,15 @@ public class HomeFragment extends Fragment {
     }
 
     /**
-     * Aviso arriba de todo con lo importante del día: lluvia en las próximas 6 h (o lloviendo
-     * ahora) y las alertas de las próximas 24 h con los umbrales de Ajustes. Se muestra aunque
-     * las notificaciones estén apagadas; oculto si no hay nada.
+     * Alertas de las próximas 24 h (helada, calor, viento, UV y aire) con los umbrales de Ajustes.
+     * Se muestran aunque las notificaciones estén apagadas; la lluvia va en la frase destacada.
      */
-    private void renderHighlights(Forecast f, long now, int hourIdx) {
+    private void renderHighlights(Forecast f, long now) {
         java.util.List<String> lines = new java.util.ArrayList<>();
         SimpleDateFormat hourFmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
         hourFmt.setTimeZone(f.timeZone());
         SimpleDateFormat whenFmt = new SimpleDateFormat("EEE HH:mm", Locale.getDefault());
         whenFmt.setTimeZone(f.timeZone());
-        Forecast.Hourly h = f.hourly;
-        if (h.precipProb[hourIdx] >= 60 || h.precip[hourIdx] >= 0.5) {
-            lines.add(getString(R.string.highlight_rain_now));
-        } else {
-            martinlobato.com.ar.clima.data.RainAlert.Event rain =
-                    martinlobato.com.ar.clima.data.RainAlert.find(f, now);
-            if (rain != null) {
-                lines.add(getString(R.string.highlight_rain_at, hourFmt.format(new Date(rain.time)),
-                        Double.isNaN(rain.probability) ? uf.precip(rain.precipitation)
-                                : UnitFormat.percent(rain.probability)));
-            }
-        }
         martinlobato.com.ar.clima.data.WeatherAlerts.Type[] types =
                 martinlobato.com.ar.clima.data.WeatherAlerts.Type.values();
         boolean[] enabled = new boolean[types.length];
@@ -855,15 +956,15 @@ public class HomeFragment extends Fragment {
             binding.cardHighlights.setVisibility(View.GONE);
             return;
         }
-        int color = ContextCompat.getColor(requireContext(), R.color.highlight_text);
+        int color = ContextCompat.getColor(sky, R.color.sky_on);
         float density = getResources().getDisplayMetrics().density;
         for (int i = 0; i < lines.size(); i++) {
-            android.widget.TextView tv = new android.widget.TextView(requireContext());
+            android.widget.TextView tv = new android.widget.TextView(sky);
             tv.setText(lines.get(i));
             tv.setTextColor(color);
-            tv.setTextSize(14.5f);
+            tv.setTextSize(16);
             tv.setTypeface(null, android.graphics.Typeface.BOLD);
-            if (i > 0) tv.setPadding(0, Math.round(6 * density), 0, 0);
+            if (i > 0) tv.setPadding(0, Math.round(8 * density), 0, 0);
             binding.listHighlights.addView(tv);
         }
         binding.cardHighlights.setVisibility(View.VISIBLE);
@@ -871,6 +972,10 @@ public class HomeFragment extends Fragment {
 
     private static final int[] ALERT_TITLES = {R.string.alert_frost_title, R.string.alert_heat_title,
             R.string.alert_wind_title, R.string.alert_uv_title, R.string.alert_air_title};
+
+    /** Días a la vista antes de tocar "Ver los 16 días". */
+    private static final int SHORT_DAYS = 8;
+    private boolean showAllDays;
 
     private void renderDaily(final Forecast f, int todayIdx) {
         Forecast.Daily d = f.daily;
@@ -886,11 +991,15 @@ public class HomeFragment extends Fragment {
         SimpleDateFormat dayFmt = new SimpleDateFormat("EEE d", Locale.getDefault());
         dayFmt.setTimeZone(f.timeZone());
         binding.listDaily.removeAllViews();
-        for (int i = todayIdx; i < d.size(); i++) {
-            ItemDailyBinding row = ItemDailyBinding.inflate(getLayoutInflater(), binding.listDaily, false);
+        int last = showAllDays ? d.size() : Math.min(d.size(), todayIdx + SHORT_DAYS);
+        binding.btnAllDays.setVisibility(d.size() - todayIdx > SHORT_DAYS ? View.VISIBLE : View.GONE);
+        binding.btnAllDays.setText(showAllDays ? getString(R.string.days_less)
+                : getString(R.string.days_all, d.size() - todayIdx));
+        for (int i = todayIdx; i < last; i++) {
+            ItemDailyBinding row = ItemDailyBinding.inflate(LayoutInflater.from(sky), binding.listDaily, false);
             row.tvDay.setText(i == todayIdx ? getString(R.string.today)
                     : i == todayIdx + 1 ? getString(R.string.tomorrow)
-                    : dayFmt.format(new Date(d.time[i])).replace(".", ""));
+                    : capitalize(dayFmt.format(new Date(d.time[i])).replace(".", "")));
             row.ivIcon.setImageResource(WeatherCode.icon(d.code[i], true));
             row.ivIcon.setContentDescription(getString(WeatherCode.description(d.code[i])));
             styleRain(row.tvRain, d.precipProbMax[i]);
@@ -906,6 +1015,10 @@ public class HomeFragment extends Fragment {
             row.dailyRoot.setOnClickListener(v -> openDay(dayTime));
             binding.listDaily.addView(row.getRoot());
         }
+    }
+
+    private static String capitalize(String s) {
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.getDefault()) + s.substring(1);
     }
 
     /** Tocar un día (en la lista o en una ficha de la tira horaria) abre su detalle. */
@@ -954,6 +1067,16 @@ public class HomeFragment extends Fragment {
                 R.string.label_uv, Double.isNaN(f.daily.uvMax[dayIdx]) ? Fmt.DASH
                         : getString(R.string.fmt_uv, Fmt.round(f.daily.uvMax[dayIdx]),
                         getResources().getStringArray(R.array.uv_levels)[Fmt.uvLevel(f.daily.uvMax[dayIdx])]));
+    }
+
+    /** Celda suelta (fuera de una tarjeta): lleva su propia placa de vidrio. */
+    private ItemDataCellBinding[] addGlassRow(LinearLayout grid, int label1, String value1, int label2, String value2) {
+        ItemDataCellBinding[] cells = CellGrid.addRow(grid, label1, value1, label2, value2);
+        for (ItemDataCellBinding cell : cells) {
+            cell.getRoot().setTag(getString(R.string.glass_tag));
+            cell.getRoot().setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
+        }
+        return cells;
     }
 
     private static ItemDataCellBinding[] addCellRow(LinearLayout grid, int label1, String value1, int label2, String value2) {

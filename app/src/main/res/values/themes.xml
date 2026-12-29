@@ -84,6 +84,27 @@
         <item name="colorOnError">@color/on_danger</item>
     </style>
 
+    <!-- Textos y vidrio sobre la foto del cielo (Inicio, encabezado del detalle, tarjetas de
+         Lugares). No depende de la paleta ni del modo: siempre es blanco sobre oscuro.
+         Se aplica con ui/SkyTheme, que además fuerza los colores nocturnos de los íconos. -->
+    <style name="Theme.MiClima.Sky" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/sky_on</item>
+        <item name="colorOnPrimary">@color/sky_ink</item>
+        <item name="colorPrimaryContainer">@color/sky_on</item>
+        <item name="colorOnPrimaryContainer">@color/sky_ink</item>
+        <item name="colorSecondary">@color/sky_on</item>
+        <item name="colorSecondaryContainer">@color/sky_on</item>
+        <item name="colorOnSecondaryContainer">@color/sky_ink</item>
+        <item name="colorSurface">@android:color/transparent</item>
+        <item name="colorSurfaceContainer">@color/sky_fill</item>
+        <item name="colorSurfaceContainerHigh">@color/sky_fill</item>
+        <item name="colorOnSurface">@color/sky_on</item>
+        <item name="colorOnSurfaceVariant">@color/sky_on_variant</item>
+        <item name="colorOutline">@color/sky_outline</item>
+        <item name="colorOutlineVariant">@color/sky_outline_variant</item>
+        <item name="colorControlHighlight">@color/sky_outline_variant</item>
+    </style>
+
     <!-- Sin esto, el ítem seleccionado del bottom nav muestra un "pill" de fondo
          colorSecondaryContainer (no definido por paleta, sale con un color genérico).
          No existe un atributo XML directo para ese color en el propio BottomNavigationView;

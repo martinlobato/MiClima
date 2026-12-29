@@ -51,19 +51,14 @@
     <color name="on_danger">#ffffff</color>
 
     <!-- Widget: sigue el modo claro/oscuro del sistema (se dibuja fuera de la app). -->
-    <color name="widget_bg">#171c23</color>
-    <color name="widget_text">#e4e8ed</color>
-    <color name="widget_text_secondary">#9da6ae</color>
 
     <!-- Íconos de clima a color (no siguen la paleta: el sol es amarillo en todas). -->
     <color name="wx_sun">#FFC940</color>
-    <color name="wx_moon">#A9B4F0</color>
-    <color name="wx_cloud">#AAB4BF</color>
-    <color name="wx_rain">#5FB0FF</color>
+    <color name="wx_moon">#C9D2FF</color>
+    <color name="wx_cloud">#CBD4DD</color>
+    <color name="wx_rain">#8CCBFF</color>
     <color name="wx_snow">#8FD3F5</color>
     <color name="wx_bolt">#FFC940</color>
     <color name="snow_rock">#6E675F</color>
     <color name="snow_cap">#EEF4FA</color>
-    <color name="highlight_bg">#3A2F14</color>
-    <color name="highlight_text">#FFE6A8</color>
 </resources>

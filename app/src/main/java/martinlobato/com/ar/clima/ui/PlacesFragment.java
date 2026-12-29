@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.color.MaterialColors;
@@ -196,6 +197,22 @@ public class PlacesFragment extends Fragment {
 
     // ------------------------------------------------------------------ guardados
 
+    /** Fila de un lugar guardado: va sobre la foto de su clima, así que usa el tema del cielo. */
+    private ItemPlaceBinding inflatePlace() {
+        ItemPlaceBinding row = ItemPlaceBinding.inflate(
+                getLayoutInflater().cloneInContext(SkyTheme.wrap(requireContext())), binding.listPlaces, false);
+        row.placeCard.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.sky_ink));
+        return row;
+    }
+
+    /** Pone de fondo la foto del clima actual de cada lugar cuando termina de cargar. */
+    private void showPhoto(final ItemPlaceBinding row, final Scene scene) {
+        ScenePhotos.async(() -> ScenePhotos.card(appCtx, scene), photo -> {
+            if (binding == null) return;
+            row.placeBody.setBackground(new CoverDrawable(photo, appCtx.getResources().getDimension(R.dimen.radius_card)));
+        });
+    }
+
     private void renderPlaces() {
         final List<Place> places = PlaceStore.list(appCtx);
         final Place selected = PlaceStore.selected(appCtx);
@@ -205,7 +222,7 @@ public class PlacesFragment extends Fragment {
         final Map<String, ItemPlaceBinding> rows = new HashMap<>();
         final Map<String, Place> byKey = new HashMap<>();
 
-        ItemPlaceBinding current = ItemPlaceBinding.inflate(getLayoutInflater(), binding.listPlaces, false);
+        ItemPlaceBinding current = inflatePlace();
         current.ivPlaceIcon.setVisibility(View.VISIBLE);
         current.tvPlaceName.setText(R.string.places_current_location);
         setSubtitle(current, getString(R.string.places_current_subtitle));
@@ -221,7 +238,7 @@ public class PlacesFragment extends Fragment {
         rows.put(WeatherRepository.KEY_CURRENT_LOCATION, current);
 
         for (final Place place : places) {
-            ItemPlaceBinding row = ItemPlaceBinding.inflate(getLayoutInflater(), binding.listPlaces, false);
+            ItemPlaceBinding row = inflatePlace();
             row.tvPlaceName.setText(place.name);
             setSubtitle(row, place.subtitle());
             markSelected(row, selected != null && selected.id == place.id);
@@ -267,6 +284,7 @@ public class PlacesFragment extends Fragment {
                 if (Double.isNaN(f.hourly.temp[i])) continue;
                 row.tvPlaceTemp.setText(uf.temp(f.hourly.temp[i]));
                 row.tvPlaceTemp.setVisibility(View.VISIBLE);
+                showPhoto(row, Scene.now(f, now));
                 row.ivPlaceWeather.setImageResource(WeatherCode.icon(f.hourly.code[i], f.hourly.isDay[i]));
                 row.ivPlaceWeather.setContentDescription(getString(WeatherCode.description(f.hourly.code[i])));
                 row.ivPlaceWeather.setVisibility(View.VISIBLE);

@@ -8,8 +8,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="20dp"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="24dp"
         android:paddingBottom="24dp">
 
         <!-- Búsqueda -->
@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-            app:cardCornerRadius="14dp"
+            app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
@@ -26,7 +26,7 @@
                 android:layout_height="52dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="14dp"
+                android:paddingStart="16dp"
                 android:paddingEnd="4dp">
 
                 <ImageView
@@ -40,7 +40,7 @@
                     android:id="@+id/etSearch"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="10dp"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:background="@null"
                     android:hint="@string/places_search_hint"
@@ -50,14 +50,14 @@
                     android:maxLines="1"
                     android:textColor="?attr/colorOnSurface"
                     android:textColorHint="?attr/colorOnSurfaceVariant"
-                    android:textSize="15.5sp" />
+                    android:textSize="16sp" />
 
                 <ProgressBar
                     android:id="@+id/progressSearch"
                     style="?android:attr/progressBarStyleSmall"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:layout_marginEnd="12dp"
+                    android:layout_marginEnd="16dp"
                     android:visibility="gone" />
 
                 <ImageButton
@@ -78,30 +78,24 @@
             android:id="@+id/tvSearchStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="13.5sp"
+            android:textSize="14sp"
             android:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/listResults"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:orientation="vertical"
             android:visibility="gone" />
 
         <!-- Guardados -->
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/places_saved_title"
-            android:textAllCaps="true"
-            android:textColor="?attr/colorPrimary"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
+            style="@style/Text.MiClima.Section"
+            android:layout_marginStart="8dp"
+            android:text="@string/places_saved_title" />
 
         <LinearLayout
             android:id="@+id/listPlaces"
@@ -113,11 +107,11 @@
             android:id="@+id/tvPlacesHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:text="@string/places_empty_hint"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
     </LinearLayout>
 

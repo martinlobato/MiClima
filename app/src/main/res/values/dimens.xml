@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cuadrícula de 8 puntos: los espacios de la app son múltiplos de 8. -->
+    <dimen name="space_2">16dp</dimen>
+    <dimen name="radius_card">24dp</dimen>
+    <dimen name="radius_cell">16dp</dimen>
+</resources>

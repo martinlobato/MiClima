@@ -24,10 +24,10 @@ final class CellGrid {
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         if (grid.getChildCount() > 0) {
-            rowParams.topMargin = Math.round(10 * density);
+            rowParams.topMargin = Math.round(8 * density);
         }
         row.setLayoutParams(rowParams);
-        int gap = Math.round(5 * density);
+        int gap = Math.round(4 * density);
         ItemDataCellBinding a = addCell(inflater, row, label1, value1, 0, gap);
         ItemDataCellBinding b = addCell(inflater, row, label2, value2, gap, 0);
         grid.addView(row);

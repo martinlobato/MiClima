@@ -9,22 +9,30 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            style="@style/Text.MiClima.Section"
+            android:layout_marginStart="8dp"
+            android:text="@string/units_setting_title" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Card.MiClima">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/units_setting_title"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
             android:layout_marginBottom="4dp"
             android:text="@string/units_temp"
-            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButtonToggleGroup
@@ -43,7 +51,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="°C"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
@@ -55,7 +63,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="°F"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -63,10 +71,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="4dp"
             android:text="@string/units_wind"
-            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButtonToggleGroup
@@ -85,7 +94,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="km/h"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
@@ -97,7 +106,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="m/s"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
@@ -109,7 +118,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="kn"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
@@ -121,7 +130,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="mph"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -129,10 +138,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="4dp"
             android:text="@string/units_pressure"
-            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButtonToggleGroup
@@ -151,7 +161,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="hPa"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
@@ -163,7 +173,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="mmHg"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
@@ -175,7 +185,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="inHg"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -183,10 +193,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="4dp"
             android:text="@string/units_precip"
-            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButtonToggleGroup
@@ -205,7 +216,7 @@
                 android:paddingHorizontal="4dp"
                 android:text="mm · km"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
             <com.google.android.material.button.MaterialButton
@@ -217,31 +228,36 @@
                 android:paddingHorizontal="4dp"
                 android:text="in · mi"
                 android:textAllCaps="false"
-                app:cornerRadius="14dp"
+                app:cornerRadius="16dp"
                 tools:ignore="HardcodedText" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="24dp"
-            android:background="?android:attr/listDivider" />
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="@string/theme_setting_title"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            style="@style/Text.MiClima.Section"
+            android:layout_marginStart="8dp"
+            android:text="@string/theme_setting_title" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Card.MiClima">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="4dp"
             android:text="@string/theme_mode_label"
-            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButtonToggleGroup
@@ -258,7 +274,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/theme_mode_system"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnModeLight"
@@ -267,7 +283,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/theme_mode_light"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="16dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnModeDark"
@@ -276,7 +292,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/theme_mode_dark"
-                app:cornerRadius="14dp" />
+                app:cornerRadius="16dp" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
@@ -286,7 +302,8 @@
             android:layout_marginTop="16dp"
             android:layout_marginBottom="4dp"
             android:text="@string/theme_palette_label"
-            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -303,28 +320,37 @@
         </LinearLayout>
 
         <TextView
+            style="@style/Text.MiClima.Label"
+            android:layout_marginTop="8dp"
+            android:text="@string/theme_mode_note" />
+
+        <TextView
             android:id="@+id/tvThemePaletteDesc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/theme_palette_auto_unavailable"
             android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:visibility="gone" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="24dp"
-            android:background="?android:attr/listDivider" />
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:text="@string/about_title"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            style="@style/Text.MiClima.Section"
+            android:layout_marginStart="8dp"
+            android:text="@string/about_title" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Card.MiClima">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
         <LinearLayout
             android:id="@+id/rowModel"
@@ -347,7 +373,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/model_setting_title"
-                    android:textSize="14sp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -372,11 +399,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="4dp"
             android:layout_marginBottom="8dp"
             android:text="@string/model_setting_note"
             android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
 
         <LinearLayout
@@ -400,7 +427,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/refresh_setting_title"
-                    android:textSize="14sp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -428,7 +456,8 @@
             android:layout_height="wrap_content"
             android:minHeight="56dp"
             android:text="@string/rain_alert_switch"
-            android:textSize="14sp"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
@@ -436,7 +465,7 @@
             android:layout_height="wrap_content"
             android:text="@string/rain_alert_desc"
             android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
         <LinearLayout
             android:id="@+id/rowAlerts"
@@ -460,7 +489,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/alerts_title"
-                    android:textSize="14sp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -482,13 +512,53 @@
 
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/rowCredits"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.MiClima.BodyStrong"
+                    android:text="@string/credits_title" />
+
+                <TextView
+                    style="@style/Text.MiClima.Label"
+                    android:text="@string/credits_subtitle" />
+
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:text="@string/attribution"
             android:textColor="?android:attr/textColorSecondary"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
     </LinearLayout>
 

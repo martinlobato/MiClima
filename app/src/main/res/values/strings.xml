@@ -371,15 +371,36 @@
     <string name="rain_soon_from">Lluvia probable desde las %1$s · %2$s en total</string>
     <string name="best_strip_note">Verde: buenas condiciones · rojo: malas. Enmarcado, el mejor tramo.</string>
     <string name="fmt_freezing_label">0 °C · %1$s</string>
-    <string name="fmt_rain_drop">💧%1$s</string>
     <string name="label_sun_moon">Sol y luna</string>
     <string name="place_no_data">Sin datos todavía</string>
     <string name="palette_auto_desc">Colores del fondo de pantalla</string>
-    <string name="fmt_sunrise_short">☀ Sale %1$s</string>
+    <string name="fmt_sunrise_short">Sale %1$s</string>
     <string name="fmt_sunset_short">Se pone %1$s</string>
     <string name="fmt_moon_times">Sale %1$s · se pone %2$s</string>
-    <string name="highlight_rain_now">💧 Está lloviendo</string>
-    <string name="highlight_rain_at">💧 Lluvia desde las %1$s (%2$s)</string>
-    <string name="highlight_alert">⚠ %1$s: hasta %2$s, desde %3$s</string>
+    <string name="highlight_alert">%1$s: hasta %2$s, desde %3$s</string>
     <string name="highlight_now">ahora</string>
+
+    <!-- Marcas internas para SkyView (no se muestran) -->
+    <string name="glass_tag" translatable="false">glass</string>
+    <string name="glass_alert_tag" translatable="false">glass_alert</string>
+
+    <!-- Rediseño: cielo, frase destacada y créditos -->
+    <string name="headline_rain_from">Lluvia probable desde las %1$s</string>
+    <string name="headline_rain_until">Para de llover cerca de las %1$s</string>
+    <string name="headline_rain_all_day">Lluvia las próximas 24 horas</string>
+    <string name="headline_snow_from">Nieve probable desde las %1$s</string>
+    <string name="headline_snow_until">Para de nevar cerca de las %1$s</string>
+    <string name="headline_snow_all_day">Nieve las próximas 24 horas</string>
+    <string name="headline_rain_tomorrow">Mañana puede llover</string>
+    <string name="headline_dry_until">Sin lluvia hasta el %1$s</string>
+    <string name="headline_dry">Sin lluvia a la vista</string>
+    <string name="headline_sunset">El sol se pone en %1$d min</string>
+    <string name="headline_sunrise">El sol sale en %1$d min</string>
+    <string name="days_all">Ver los %1$d días</string>
+    <string name="days_less">Ver menos</string>
+    <string name="theme_mode_note">Inicio usa siempre el cielo de cada lugar</string>
+    <string name="credits_title">Créditos de las fotos</string>
+    <string name="credits_subtitle">Autores y licencias</string>
+    <string name="credits_intro">Las fotos están recortadas y retocadas para esta app. Cada una conserva la licencia de su autor.</string>
+    <string name="action_back">Volver</string>
 </resources>

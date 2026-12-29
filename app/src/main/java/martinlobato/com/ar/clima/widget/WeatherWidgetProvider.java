@@ -6,11 +6,16 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -23,6 +28,9 @@ import martinlobato.com.ar.clima.data.Forecast;
 import martinlobato.com.ar.clima.data.PlaceStore;
 import martinlobato.com.ar.clima.data.WeatherCode;
 import martinlobato.com.ar.clima.data.WeatherRepository;
+import martinlobato.com.ar.clima.ui.Scene;
+import martinlobato.com.ar.clima.ui.ScenePhotos;
+import martinlobato.com.ar.clima.ui.SkyTheme;
 import martinlobato.com.ar.clima.util.BackgroundExecutor;
 import martinlobato.com.ar.clima.util.UnitFormat;
 
@@ -102,6 +110,18 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    /** Ícono con los colores nocturnos: el launcher usaría los del modo claro sobre la foto oscura. */
+    private static Bitmap skyIcon(Context context, int icon, int sizeDp) {
+        int px = Math.round(sizeDp * context.getResources().getDisplayMetrics().density);
+        Bitmap bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        Drawable drawable = AppCompatResources.getDrawable(SkyTheme.wrap(context), icon);
+        if (drawable != null) {
+            drawable.setBounds(0, 0, px, px);
+            drawable.draw(new Canvas(bitmap));
+        }
+        return bitmap;
+    }
+
     /** Arma el contenido de un widget; sin pronóstico vigente muestra el mensaje de "abrí la app". */
     public static RemoteViews buildViews(Context context, @Nullable Forecast f, long now, Kind kind) {
         RemoteViews views = new RemoteViews(context.getPackageName(), kind.layout);
@@ -116,7 +136,6 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         if (!usable) return views;
 
         UnitFormat uf = Prefs.units(context);
-        // El transparente va todo en blanco para leerse sobre cualquier fondo de pantalla.
         Forecast.Hourly h = f.hourly;
         int hourIdx = f.hourIndexAt(now);
         int dayIdx = f.dayIndexAt(now);
@@ -128,7 +147,16 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widgetHiLo, context.getString(
                 kind == Kind.COMPACT ? R.string.widget_hi_lo_short : R.string.hi_lo,
                 uf.temp(f.daily.tempMax[dayIdx]), uf.temp(f.daily.tempMin[dayIdx])));
-        views.setImageViewResource(R.id.widgetIcon, WeatherCode.icon(h.code[hourIdx], h.isDay[hourIdx]));
+        if (kind == Kind.LOCK) {
+            views.setImageViewResource(R.id.widgetIcon, WeatherCode.icon(h.code[hourIdx], h.isDay[hourIdx]));
+        } else {
+            views.setImageViewBitmap(R.id.widgetIcon,
+                    skyIcon(context, WeatherCode.icon(h.code[hourIdx], h.isDay[hourIdx]), 48));
+            // Antes de Android 12 el widget no recorta las esquinas: queda el fondo liso.
+            boolean photo = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+            views.setViewVisibility(R.id.widgetPhoto, photo ? View.VISIBLE : View.GONE);
+            if (photo) views.setImageViewBitmap(R.id.widgetPhoto, ScenePhotos.card(context, Scene.now(f, now)));
+        }
         // Íconos a color propio; solo el de pantalla de bloqueo va todo en blanco. Un filtro
         // transparente (0) con SRC_ATOP no cambia nada y limpia el que pudiera quedar.
         views.setInt(R.id.widgetIcon, "setColorFilter", kind == Kind.LOCK ? Color.WHITE : 0);
@@ -155,7 +183,8 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(SLOT_TEMP[slot], has ? View.VISIBLE : View.INVISIBLE);
             if (!has) continue;
             views.setTextViewText(SLOT_HOUR[slot], hourFmt.format(new Date(h.time[i])));
-            views.setImageViewResource(SLOT_ICON[slot], WeatherCode.icon(h.code[i], h.isDay[i]));
+            views.setImageViewBitmap(SLOT_ICON[slot],
+                    skyIcon(context, WeatherCode.icon(h.code[i], h.isDay[i]), 24));
             views.setInt(SLOT_ICON[slot], "setColorFilter", 0);
             views.setTextViewText(SLOT_TEMP[slot], uf.temp(h.temp[i]));
         }

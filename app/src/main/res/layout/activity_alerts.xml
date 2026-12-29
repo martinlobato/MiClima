@@ -29,14 +29,22 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+        <TextView
+            style="@style/Text.MiClima.Section"
+            android:layout_marginStart="8dp"
+            android:text="@string/alerts_section" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Card.MiClima">
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/alerts_section"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:orientation="vertical"
+                android:padding="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -45,7 +53,7 @@
                 android:layout_marginBottom="8dp"
                 android:text="@string/alerts_desc"
                 android:textColor="?android:attr/textColorSecondary"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <LinearLayout
                 android:id="@+id/listAlerts"
@@ -53,18 +61,23 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="20dp"
-                android:background="?android:attr/listDivider" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/Text.MiClima.Section"
+            android:layout_marginStart="8dp"
+            android:text="@string/summary_section" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Card.MiClima">
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/summary_section"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:orientation="vertical"
+                android:padding="16dp">
 
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchSummary"
@@ -73,7 +86,7 @@
                 android:layout_marginTop="4dp"
                 android:minHeight="56dp"
                 android:text="@string/summary_switch"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -91,7 +104,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/summary_time"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -110,7 +123,11 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/summary_desc"
                 android:textColor="?android:attr/textColorSecondary"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 

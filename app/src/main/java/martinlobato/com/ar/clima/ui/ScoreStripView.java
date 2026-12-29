@@ -40,7 +40,7 @@ public class ScoreStripView extends View {
         framePaint.setColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface));
         textPaint.setColor(MaterialColors.getColor(this,
                 com.google.android.material.R.attr.colorOnSurfaceVariant));
-        textPaint.setTextSize(11 * getResources().getDisplayMetrics().scaledDensity);
+        textPaint.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity);
     }
 
     /** Puntaje 0..100 por hora (-1 = sin dato), rótulos (null = ninguno) y mejor tramo [from, to). */

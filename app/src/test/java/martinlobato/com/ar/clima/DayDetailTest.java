@@ -59,7 +59,7 @@ public class DayDetailTest {
         long day = System.currentTimeMillis() + 4 * DAY_MS;
         try (ActivityScenario<DayDetailActivity> scenario = launch(day, Prefs.THEME_MODE_LIGHT, Prefs.PALETTE_BLUE)) {
             scenario.onActivity(a -> {
-                assertEquals("Santiago", a.getSupportActionBar().getTitle().toString());
+                assertTrue(text(a, R.id.tvDayDate), text(a, R.id.tvDayDate).startsWith("Santiago · "));
                 assertEquals("Lluvia débil", text(a, R.id.tvDayCondition));
 
                 // Tabla: encabezado + 24 horas, en la columna fija y en la que scrollea.

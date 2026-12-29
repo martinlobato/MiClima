@@ -86,7 +86,7 @@ public class HourlyChartView extends View {
         gridPaint.setColor(outline);
         gridPaint.setStrokeWidth(density);
         labelPaint.setColor(variant);
-        labelPaint.setTextSize(11 * getResources().getDisplayMetrics().scaledDensity);
+        labelPaint.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity);
         linePaint.setColor(primary);
         linePaint.setStyle(Paint.Style.STROKE);
         linePaint.setStrokeWidth(2.5f * density);

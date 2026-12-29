@@ -76,9 +76,9 @@
     <color name="auto_palette_swatch">#6750A4</color>
 
     <!-- Widget: sigue el modo claro/oscuro del sistema (se dibuja fuera de la app). -->
-    <color name="widget_bg">#f8fafd</color>
-    <color name="widget_text">#141b24</color>
-    <color name="widget_text_secondary">#535c66</color>
+    <color name="widget_bg">#263340</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_text_secondary">#DBFFFFFF</color>
 
     <!-- Íconos de clima a color (no siguen la paleta: el sol es amarillo en todas). -->
     <color name="wx_sun">#F2A900</color>
@@ -89,6 +89,11 @@
     <color name="wx_bolt">#EE9B00</color>
     <color name="snow_rock">#8C857C</color>
     <color name="snow_cap">#DCE9F5</color>
-    <color name="highlight_bg">#FFF3D6</color>
-    <color name="highlight_text">#3D2C00</color>
+    <!-- Sobre la foto del cielo (tema Sky). -->
+    <color name="sky_on">#FFFFFF</color>
+    <color name="sky_ink">#10202E</color>
+    <color name="sky_on_variant">#DBFFFFFF</color>
+    <color name="sky_outline">#8CFFFFFF</color>
+    <color name="sky_outline_variant">#3DFFFFFF</color>
+    <color name="sky_fill">#1FFFFFFF</color>
 </resources>

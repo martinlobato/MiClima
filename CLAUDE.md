@@ -7,8 +7,29 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
 - Stack idéntico a MyLoc/Ubica: **Java + XML + ViewBinding**, una Activity host + Fragments,
   Material3, minSdk 24. Sin Kotlin, sin Compose, sin librerías de red ni de gráficos.
 - Tema: copiado de MyLoc (5 paletas × claro/oscuro/sistema, tokens tonales en `colors.xml`,
-  `ThemeUtils`, `Prefs`). Estilo visual del handoff `design-v2` de MyLoc: tarjetas radio 24/20,
-  celdas "LABEL / valor" radio 14, íconos de trazo.
+  `ThemeUtils`, `Prefs`). La paleta y el modo valen para botones y para las pantallas que no van
+  sobre foto; Inicio usa siempre el cielo del lugar.
+- Escala visual: letra 128 / 64 / 48 / 32 / 20 / 16 / 14 / 12 (estilos `Text.MiClima.*`), espacios
+  múltiplos de 8 (4 solo para pegar dos textos), margen lateral 16, tarjetas radio 24, celdas 16.
+  Títulos en minúscula, sin `textAllCaps`. No sumar tamaños intermedios.
+
+## Cielo de fondo
+
+- `ui/Scene` elige el cielo por código WMO, día/noche y cercanía a la salida o puesta (±45 min,
+  solo despejado o parcial): once fotos en `drawable-nodpi/sky_*.webp` (1080×2338, el cielo
+  arriba y lo interesante hacia el 40 % del alto). Cada escena trae sus tonos y opacidades,
+  calculados con el promedio de la foto para que el texto blanco llegue a 4,5:1: **si se cambia
+  una foto hay que recalcularlos** y actualizar el autor en `ui/CreditsActivity`.
+- `ui/ScenePhotos` carga las fotos en su propia cola con caché en memoria: la completa, el "vidrio"
+  (copia de 72 px desenfocada y teñida; sirve en cualquier versión de Android) y el recorte con
+  velo para Lugares y widgets.
+- `ui/SkyView` dibuja foto, velo, efecto (`ui/SkyEffects`: lluvia, nieve, rayos y niebla, función del
+  tiempo) y el vidrio de cada tarjeta. Las tarjetas son vistas transparentes con
+  `android:tag="@string/glass_tag"` (o `glass_alert_tag`, ámbar): para sumar una, usar
+  `style="@style/Glass"`. Solo se anima la página a la vista y si el sistema permite animaciones;
+  en los tests se apaga con `SkyView.animationsEnabled`.
+- `ui/SkyTheme.wrap` da el contexto con `Theme.MiClima.Sky` (blanco sobre oscuro) y los recursos
+  nocturnos: todo lo que va sobre una foto se infla con él, no con el contexto de la Activity.
 
 ## Datos
 
@@ -66,19 +87,22 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
   id de página = id del lugar o `HomeFragment.CURRENT_LOCATION` para la ubicación actual, que va
   primero). Deslizar cambia de lugar y lo marca como seleccionado (`PlaceStore.select`), que es
   lo que usan el detalle de día, la comparación, los widgets y el worker. Ajustes es un ícono en
-  la barra de título (`ui/SettingsActivity`). Abajo hay una barra propia: lista de lugares,
+  el encabezado de cada página (`ui/SettingsActivity`). La pantalla es de borde a borde, sin barra
+  de título, y abajo flota una barra propia: lista de lugares,
   `ui/PageDotsView` (puntos, con un pin para la ubicación actual) y búsqueda; las dos abren
   `ui/PlacesActivity` (la búsqueda con el buscador enfocado). Al volver de Ajustes la pantalla se
   recrea; al volver de Lugares se rearman las páginas. Las vistas que se desplazan en horizontal
   dentro de una página (tira horaria, chips) van envueltas en `ui/NestedScrollableHost`.
-- `ui/HomeFragment.newInstance(placeId)`, en este orden: tarjeta actual, aviso del día
-  (`cardHighlights`, color ámbar: lluvia ahora o en las próximas 6 h con `RainAlert` y las alertas
-  de las próximas 24 h con `WeatherAlerts` y los umbrales de Ajustes, aunque las notificaciones
-  estén apagadas; oculto si no hay nada), "Lluvia · próximas 24 h"
-  (`RainBarsView`, barras de probabilidad más intensas cuantos más mm, con un resumen), tira horaria
+- `ui/HomeFragment.newInstance(placeId)`, en este orden: lugar y Ajustes, temperatura en 128 con una
+  frase destacada (`headline`: cuándo para o empieza a llover o nevar, cuánto falta para la salida o
+  la puesta, o hasta qué día no llueve), condición, sensación, máx/mín y diferencia con lo normal;
+  tira horaria
   de 16 días (`HourlyAdapter`, con fichas separadoras por día, rótulo del día visible y la línea de
-  temperatura `TempLineView`: cada ficha dibuja su tramo con el rango de su día), lista de días
-  (`RangeBarView` con degradé de `TempColors` y, en "Hoy", un punto con la temperatura de ahora;
+  temperatura `TempLineView`: cada ficha dibuja su tramo con el rango de su día), alertas de las
+  próximas 24 h (`cardHighlights`, ámbar, `WeatherAlerts` con los umbrales de Ajustes, aunque las
+  notificaciones estén apagadas; oculta si no hay), "Lluvia · próximas 24 h" (`RainBarsView`, barras
+  de probabilidad más intensas cuantos más mm), lista de días (8 y un botón para ver los 16;
+  `RangeBarView` con degradé de `TempColors` y, en "Hoy", un punto con la temperatura de ahora;
   % de lluvia solo desde 20 %, en negrita desde 60 %;
   tocar un día, o una ficha de día en la tira, abre su detalle), grilla "Ahora", mejor momento,
   aire, nieve, mar, sol y luna.
@@ -95,7 +119,9 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
   atardecer grandes, más duración del día y UV en celdas; `ui/MoonPhaseView` (disco con la parte
   iluminada según `Moon.Phase.cycle`, espejado en el hemisferio sur) con fase, % iluminado y
   salida/puesta ordenadas según cuál ocurre primero.
-- `ui/DayDetailActivity`: detalle de un día sobre la caché (sin red). Resumen, tarjeta "Sol y luna"
+- `ui/DayDetailActivity`: detalle de un día sobre la caché (sin red). Encabezado con la foto del
+  clima de ese día (`SkyView`) y barra fija que toma color al desplazar; debajo, una hoja con el
+  resumen, la tarjeta "Sol y luna"
   (`SunArcView` y `MoonPhaseView` de ese día; en otro día se resalta todo el tramo de luz), chips de variable
   (temperatura, lluvia, viento, UV, humedad, presión), gráfico `HourlyChartView` (Canvas propio:
   línea con área o barras, serie secundaria punteada, selección al tocar/arrastrar; la escala
@@ -123,8 +149,8 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
   COMPACT 2×1 y LOCK 4×1 transparente con texto blanco (para pantalla de bloqueo o sobre el
   fondo). Cada variante tiene su provider (`CompactWidgetProvider`, `LockWidgetProvider`) y su
   layout; todos se dibujan desde la caché con `buildViews`. Inicio, Lugares, Ajustes y el worker
-  llaman a `requestUpdate`/`updateAll` cuando cambia algo. Los que tienen tarjeta siguen el modo
-  claro/oscuro del sistema, no el de la app. Declaran `home_screen|keyguard`; en Samsung
+  llaman a `requestUpdate`/`updateAll` cuando cambia algo. FULL y COMPACT llevan la foto del
+  cielo actual (Android 12 o posterior; antes, fondo liso oscuro) con texto blanco siempre. Declaran `home_screen|keyguard`; en Samsung
   (One UI 6/7) la pantalla de bloqueo nativa solo admite widgets del sistema, así que ahí se
   agregan con el módulo LockStar de Good Lock.
 - Aviso de lluvia: `data/RainAlert` (lógica pura: primera hora con ≥60 % o ≥0,5 mm en las
@@ -145,7 +171,8 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
 `./gradlew testDebugUnitTest` — parser y formateo en JVM, más `HomeScreenTest` (Robolectric) que
 abre Inicio con una caché sintética, `DayDetailTest`, `PlacesScreenTest` (lugares, páginas,
 Google Maps y unidades), `CompareScreenTest`
-(modelos y normales) y `AlertsTest`; guardan capturas en `app/build/screenshots/`. Datos
+(modelos y normales), `SceneTest` (qué cielo toca), `SkyShotsTest` (cada cielo a tamaño de
+teléfono) y `AlertsTest`; guardan capturas en `app/build/screenshots/`. Datos
 sintéticos en `TestData`. `MoonAndAdvisorTest` y `CompareAndNormalsTest` usan efemérides y
 respuestas reales de la API como referencia.
 
@@ -159,6 +186,7 @@ generar el `.aab` firmado.
 ## Pendiente
 
 - Rehacer las capturas de `store_assets/capturas/` con la navegación y los gráficos nuevos (hoy
-  muestran la barra inferior vieja con pestañas).
-- Verificar en un teléfono: widgets, segundo plano, aviso de lluvia, alertas y resumen diario.
+  muestran el diseño anterior).
+- Sumar fotos propias del autor en lugar de las genéricas.
+- Verificar en un teléfono: fluidez de los efectos y del desplazamiento, widgets, segundo plano, aviso de lluvia, alertas y resumen diario.
 - Verificar contra la API las variables de nieve (hay respaldo si las rechaza).

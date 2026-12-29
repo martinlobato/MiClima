@@ -1,984 +1,628 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Página de un lugar: el cielo de fondo (SkyView) y encima las tarjetas de vidrio. Se infla con
+     SkyTheme, así que los colores del tema son siempre blanco sobre oscuro. -->
+
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/swipeRefresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
+    <martinlobato.com.ar.clima.ui.SkyView
+        android:id="@+id/sky"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="match_parent" />
 
-        <FrameLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
-            <!-- Estado vacío: sin permiso de ubicación o sin datos y sin conexión. -->
-            <LinearLayout
-                android:id="@+id/emptyState"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="32dp"
-                android:visibility="gone">
+                android:layout_height="wrap_content">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_marginBottom="16dp"
-                    app:cardBackgroundColor="?attr/colorPrimaryContainer"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
+                <!-- Estado vacío: sin permiso de ubicación o sin datos y sin conexión. -->
+
+                <LinearLayout
+                    android:id="@+id/emptyState"
+                    style="@style/Glass"
+                    android:layout_gravity="bottom"
+                    android:visibility="gone">
 
                     <ImageView
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_gravity="center"
+                        android:id="@+id/ivEmptyIcon"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_wx_partly_day"
-                        app:tint="?attr/colorOnPrimaryContainer" />
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:id="@+id/tvEmptyTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvEmptyDesc"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="14.5sp" />
-
-                <TextView
-                    android:id="@+id/tvEmptyDetail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textIsSelectable="true"
-                    android:textSize="12.5sp"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEmptyAction"
-                    android:layout_width="wrap_content"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="20dp"
-                    app:cornerRadius="26dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEmptySearch"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/empty_search_action"
-                    android:visibility="gone" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/content"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingTop="20dp"
-                android:paddingBottom="24dp"
-                android:visibility="gone">
-
-                <!-- Tarjeta principal: lugar + condiciones actuales -->
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="20dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:layout_marginEnd="12dp"
-                                app:cardBackgroundColor="?attr/colorPrimaryContainer"
-                                app:cardCornerRadius="12dp"
-                                app:cardElevation="0dp"
-                                app:strokeWidth="0dp">
-
-                                <ImageView
-                                    android:layout_width="20dp"
-                                    android:layout_height="20dp"
-                                    android:layout_gravity="center"
-                                    android:contentDescription="@null"
-                                    android:src="@drawable/ic_place"
-                                    app:tint="?attr/colorOnPrimaryContainer" />
-
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:id="@+id/tvPlace"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:textColor="?attr/colorOnSurface"
-                                    android:textSize="17sp"
-                                    android:textStyle="bold" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="3dp"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-
-                                    <View
-                                        android:layout_width="6dp"
-                                        android:layout_height="6dp"
-                                        android:layout_marginEnd="5dp"
-                                        android:background="@drawable/bg_status_dot"
-                                        android:backgroundTint="?attr/colorPrimary" />
-
-                                    <TextView
-                                        android:id="@+id/tvStatus"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:textColor="?attr/colorOnSurfaceVariant"
-                                        android:textSize="12.5sp" />
-
-                                </LinearLayout>
-
-                            </LinearLayout>
-
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="18dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:id="@+id/ivCurrentIcon"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
-                                android:contentDescription="@null" />
-
-                            <TextView
-                                android:id="@+id/tvCurrentTemp"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:includeFontPadding="false"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="64sp"
-                                android:textStyle="bold" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="14dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:id="@+id/tvCondition"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:textColor="?attr/colorOnSurface"
-                                    android:textSize="15.5sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/tvFeelsLike"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:textColor="?attr/colorOnSurfaceVariant"
-                                    android:textSize="13sp" />
-
-                                <TextView
-                                    android:id="@+id/tvHiLo"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:textColor="?attr/colorOnSurfaceVariant"
-                                    android:textSize="13sp" />
-
-                            </LinearLayout>
-
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvNormal"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp"
-                            android:visibility="gone" />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Avisos del día: alertas, UV muy alto o lluvia en las próximas horas -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardHighlights"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="12dp"
-                    android:visibility="gone"
-                    app:cardBackgroundColor="@color/highlight_bg"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:id="@+id/listHighlights"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="12dp" />
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Lluvia en las próximas horas -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="22dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/section_rain_soon"
-                    android:textAllCaps="true"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardRainSoon"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:id="@+id/tvRainSoon"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <martinlobato.com.ar.clima.ui.RainBarsView
-                            android:id="@+id/rainBars"
-                            android:layout_width="match_parent"
-                            android:layout_height="84dp"
-                            android:layout_marginTop="12dp" />
-
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Por hora: los 16 días en una sola tira horizontal -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="22dp"
-                    android:layout_marginBottom="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                        android:src="@drawable/ic_wx_partly_day" />
 
                     <TextView
-                        android:id="@+id/tvHourlyTitle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:textAllCaps="true"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
+                        android:id="@+id/tvEmptyTitle"
+                        style="@style/Text.MiClima.Headline"
+                        android:layout_marginTop="16dp" />
 
                     <TextView
-                        android:id="@+id/tvHourlyDay"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                </LinearLayout>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
-
-                    <martinlobato.com.ar.clima.ui.NestedScrollableHost
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/rvHourly"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:clipToPadding="false"
-                            android:nestedScrollingEnabled="false"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="6dp" />
-
-                    </martinlobato.com.ar.clima.ui.NestedScrollableHost>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Próximos días -->
-                <TextView
-                    android:id="@+id/tvDailyTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="22dp"
-                    android:layout_marginBottom="8dp"
-                    android:textAllCaps="true"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:id="@+id/listDaily"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingVertical="6dp" />
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Detalle de ahora -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="22dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/section_details"
-                    android:textAllCaps="true"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:id="@+id/gridDetails"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:orientation="vertical" />
-
-                <!-- Mejor momento para una actividad -->
-                <LinearLayout
-                    android:id="@+id/sectionBest"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
+                        android:id="@+id/tvEmptyDesc"
+                        style="@style/Text.MiClima.Body"
+                        android:layout_marginTop="8dp" />
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:layout_marginTop="22dp"
-                        android:layout_marginBottom="8dp"
-                        android:text="@string/section_best"
-                        android:textAllCaps="true"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <martinlobato.com.ar.clima.ui.NestedScrollableHost
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:clipToPadding="false"
-                        android:paddingHorizontal="20dp"
-                        android:scrollbars="none">
-
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chipGroupActivity"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            app:chipSpacingHorizontal="8dp"
-                            app:selectionRequired="true"
-                            app:singleLine="true"
-                            app:singleSelection="true" />
-
-                    </HorizontalScrollView>
-
-                    </martinlobato.com.ar.clima.ui.NestedScrollableHost>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:layout_marginTop="6dp"
-                        app:cardBackgroundColor="?attr/colorSurface"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="?attr/colorOutlineVariant"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="18dp">
-
-                            <TextView
-                                android:id="@+id/tvBestTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="17sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tvBestDetail"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="3dp"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13.5sp" />
-
-                            <martinlobato.com.ar.clima.ui.ScoreStripView
-                                android:id="@+id/bestStrip"
-                                android:layout_width="match_parent"
-                                android:layout_height="46dp"
-                                android:layout_marginTop="14dp" />
-
-                            <TextView
-                                android:id="@+id/tvBestStripNote"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="@string/best_strip_note"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="12sp" />
-
-                        </LinearLayout>
-
-                    </com.google.android.material.card.MaterialCardView>
-
-                </LinearLayout>
-
-                <!-- Calidad del aire (se oculta si no hay datos) -->
-                <LinearLayout
-                    android:id="@+id/sectionAir"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:layout_marginTop="22dp"
-                        android:layout_marginBottom="8dp"
-                        android:text="@string/section_air"
-                        android:textAllCaps="true"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        app:cardBackgroundColor="?attr/colorSurface"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="?attr/colorOutlineVariant"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="18dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <TextView
-                                    android:id="@+id/tvAqi"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:includeFontPadding="false"
-                                    android:textColor="?attr/colorOnSurface"
-                                    android:textSize="38sp"
-                                    android:textStyle="bold" />
-
-                                <LinearLayout
-                                    android:layout_width="0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="14dp"
-                                    android:layout_weight="1"
-                                    android:orientation="vertical">
-
-                                    <TextView
-                                        android:id="@+id/tvAqiLevel"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:textColor="?attr/colorOnSurface"
-                                        android:textSize="15.5sp"
-                                        android:textStyle="bold" />
-
-                                    <TextView
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginTop="1dp"
-                                        android:text="@string/air_index_caption"
-                                        android:textColor="?attr/colorOnSurfaceVariant"
-                                        android:textSize="12.5sp" />
-
-                                </LinearLayout>
-
-                            </LinearLayout>
-
-                            <martinlobato.com.ar.clima.ui.AqiBarView
-                                android:id="@+id/aqiBar"
-                                android:layout_width="match_parent"
-                                android:layout_height="18dp"
-                                android:layout_marginTop="12dp"
-                                android:layout_marginBottom="14dp" />
-
-                            <LinearLayout
-                                android:id="@+id/gridAir"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical" />
-
-                        </LinearLayout>
-
-                    </com.google.android.material.card.MaterialCardView>
-
-                </LinearLayout>
-
-                <!-- Nieve y cordillera -->
-                <LinearLayout
-                    android:id="@+id/sectionSnow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:layout_marginTop="22dp"
-                        android:layout_marginBottom="8dp"
-                        android:text="@string/section_snow"
-                        android:textAllCaps="true"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cardSnowLine"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:layout_marginBottom="10dp"
-                        app:cardBackgroundColor="?attr/colorSurface"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="?attr/colorOutlineVariant"
-                        app:strokeWidth="1dp">
-
-                        <martinlobato.com.ar.clima.ui.SnowLineView
-                            android:id="@+id/snowLine"
-                            android:layout_width="match_parent"
-                            android:layout_height="120dp"
-                            android:paddingHorizontal="12dp"
-                            android:paddingTop="10dp" />
-
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <LinearLayout
-                        android:id="@+id/gridSnow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:orientation="vertical" />
-
-                    <TextView
-                        android:id="@+id/tvSnowNote"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
+                        android:id="@+id/tvEmptyDetail"
+                        style="@style/Text.MiClima.Label"
                         android:layout_marginTop="8dp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="12.5sp" />
+                        android:textIsSelectable="true"
+                        android:visibility="gone" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEmptyAction"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_marginTop="16dp"
+                        android:textSize="16sp"
+                        app:cornerRadius="28dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEmptySearch"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/empty_search_action"
+                        android:textSize="16sp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
-                <!-- Mar (solo si el lugar tiene costa) -->
                 <LinearLayout
-                    android:id="@+id/sectionSea"
+                    android:id="@+id/content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:layout_marginTop="22dp"
-                        android:layout_marginBottom="8dp"
-                        android:text="@string/section_sea"
-                        android:textAllCaps="true"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/cardWave"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:layout_marginBottom="10dp"
-                        app:cardBackgroundColor="?attr/colorSurface"
-                        app:cardCornerRadius="20dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="?attr/colorOutlineVariant"
-                        app:strokeWidth="1dp">
-
-                        <martinlobato.com.ar.clima.ui.WaveView
-                            android:id="@+id/waveView"
-                            android:layout_width="match_parent"
-                            android:layout_height="70dp" />
-
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <LinearLayout
-                        android:id="@+id/gridSea"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="20dp"
-                        android:orientation="vertical" />
-
-                </LinearLayout>
-
-                <!-- Sol -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="22dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/section_sun"
-                    android:textAllCaps="true"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardSun"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:paddingBottom="18dp">
-
-                        <martinlobato.com.ar.clima.ui.SunArcView
-                            android:id="@+id/sunArc"
-                            android:layout_width="match_parent"
-                            android:layout_height="130dp"
-                            android:layout_marginTop="16dp" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvSunriseLabel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/label_sunrise_long"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13sp" />
-
-                            <TextView
-                                android:id="@+id/tvSunrise"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="28sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvSunsetLabel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/label_sunset_long"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13sp" />
-
-                            <TextView
-                                android:id="@+id/tvSunset"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="28sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        </LinearLayout>
-                    </LinearLayout>
-
-                </com.google.android.material.card.MaterialCardView>
-
-                <LinearLayout
-                    android:id="@+id/gridSun"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="10dp"
-                    android:orientation="vertical" />
-
-                <!-- Luna (calculada en el teléfono) -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="22dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="@string/section_moon"
-                    android:textAllCaps="true"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardMoon"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    app:cardBackgroundColor="?attr/colorSurface"
-                    app:cardCornerRadius="24dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="?attr/colorOutlineVariant"
-                    app:strokeWidth="1dp">
+                    <!-- Encabezado: lugar y Ajustes -->
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="20dp">
+                        android:paddingEnd="16dp"
+                        android:paddingStart="24dp"
+                        android:paddingTop="8dp">
+
+                        <TextView
+                            android:id="@+id/tvPlace"
+                            style="@style/Text.MiClima.Title"
+                            android:layout_width="0dp"
+                            android:ellipsize="end"
+                            android:layout_weight="1"
+                            android:maxLines="1" />
+
+                        <ImageButton
+                            android:id="@+id/btnSettings"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/settings_title"
+                            android:src="@drawable/ic_nav_settings"
+                            app:tint="?attr/colorOnSurface" />
+                    </LinearLayout>
+
+                    <!-- Lo importante de un vistazo: temperatura y una frase -->
+
+                    <LinearLayout
+                        android:id="@+id/hero"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="360dp"
+                        android:orientation="vertical"
+                        android:paddingBottom="24dp"
+                        android:paddingEnd="24dp"
+                        android:paddingStart="24dp"
+                        android:paddingTop="8dp">
+
+                        <TextView
+                            android:id="@+id/tvCurrentTemp"
+                            style="@style/Text.MiClima.Display" />
+
+                        <TextView
+                            android:id="@+id/tvHeadline"
+                            style="@style/Text.MiClima.Title"
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvCondition"
+                            style="@style/Text.MiClima.Body"
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvFeelsLike"
+                            style="@style/Text.MiClima.Body"
+                            android:layout_width="match_parent" />
+
+                        <TextView
+                            android:id="@+id/tvNormal"
+                            style="@style/Text.MiClima.Label"
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="8dp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <!-- Por hora: los 16 días en una sola tira horizontal -->
+
+                    <LinearLayout
+                        style="@style/Glass"
+                        android:paddingEnd="0dp"
+                        android:paddingStart="0dp">
 
                         <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:layout_marginBottom="8dp"
+                            android:paddingHorizontal="16dp">
+
+                            <TextView
+                                android:id="@+id/tvHourlyTitle"
+                                style="@style/Text.MiClima.GlassTitle"
+                                android:layout_width="0dp"
+                                android:layout_marginBottom="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                android:id="@+id/tvHourlyDay"
+                                style="@style/Text.MiClima.GlassTitle"
+                                android:layout_marginBottom="0dp" />
+                        </LinearLayout>
+
+                        <martinlobato.com.ar.clima.ui.NestedScrollableHost
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <androidx.recyclerview.widget.RecyclerView
+                                android:id="@+id/rvHourly"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:clipToPadding="false"
+                                android:nestedScrollingEnabled="false"
+                                android:orientation="horizontal"
+                                android:overScrollMode="never"
+                                android:paddingHorizontal="8dp" />
+                        </martinlobato.com.ar.clima.ui.NestedScrollableHost>
+                    </LinearLayout>
+
+                    <!-- Alertas serias (helada, calor, viento, UV, aire) de las próximas 24 h -->
+
+                    <LinearLayout
+                        android:id="@+id/cardHighlights"
+                        style="@style/Glass"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:tag="@string/glass_alert_tag"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_warning" />
+
+                        <LinearLayout
+                            android:id="@+id/listHighlights"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
                             android:layout_weight="1"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
+                            android:orientation="vertical" />
+                    </LinearLayout>
+
+                    <!-- Lluvia en las próximas horas -->
+
+                    <LinearLayout
+                        android:id="@+id/cardRainSoon"
+                        style="@style/Glass">
+
+                        <TextView
+                            style="@style/Text.MiClima.GlassTitle"
+                            android:text="@string/section_rain_soon" />
+
+                        <TextView
+                            android:id="@+id/tvRainSoon"
+                            style="@style/Text.MiClima.BodyStrong"
+                            android:layout_width="match_parent" />
+
+                        <martinlobato.com.ar.clima.ui.RainBarsView
+                            android:id="@+id/rainBars"
+                            android:layout_width="match_parent"
+                            android:layout_height="88dp"
+                            android:layout_marginTop="16dp" />
+                    </LinearLayout>
+
+                    <!-- Próximos días -->
+
+                    <LinearLayout
+                        style="@style/Glass"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            android:id="@+id/tvDailyTitle"
+                            style="@style/Text.MiClima.GlassTitle" />
+
+                        <LinearLayout
+                            android:id="@+id/listDaily"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnAllDays"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Detalle de ahora: cada celda es su propia placa de vidrio -->
+
+                    <TextView
+                        style="@style/Text.MiClima.GlassTitle"
+                        android:layout_marginStart="24dp"
+                        android:text="@string/section_details" />
+
+                    <LinearLayout
+                        android:id="@+id/gridDetails"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:orientation="vertical" />
+
+                    <!-- Mejor momento para una actividad -->
+
+                    <LinearLayout
+                        android:id="@+id/sectionBest"
+                        style="@style/Glass"
+                        android:paddingEnd="0dp"
+                        android:paddingStart="0dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/Text.MiClima.GlassTitle"
+                            android:layout_marginBottom="8dp"
+                            android:layout_marginHorizontal="16dp"
+                            android:text="@string/section_best" />
+
+                        <martinlobato.com.ar.clima.ui.NestedScrollableHost
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <HorizontalScrollView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:clipToPadding="false"
+                                android:overScrollMode="never"
+                                android:paddingHorizontal="16dp"
+                                android:scrollbars="none">
+
+                                <com.google.android.material.chip.ChipGroup
+                                    android:id="@+id/chipGroupActivity"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    app:chipSpacingHorizontal="8dp"
+                                    app:selectionRequired="true"
+                                    app:singleLine="true"
+                                    app:singleSelection="true" />
+                            </HorizontalScrollView>
+                        </martinlobato.com.ar.clima.ui.NestedScrollableHost>
+
+                        <TextView
+                            android:id="@+id/tvBestTitle"
+                            style="@style/Text.MiClima.Title"
+                            android:layout_width="match_parent"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvBestDetail"
+                            style="@style/Text.MiClima.Label"
+                            android:layout_width="match_parent"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="8dp" />
+
+                        <martinlobato.com.ar.clima.ui.ScoreStripView
+                            android:id="@+id/bestStrip"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="16dp" />
+
+                        <TextView
+                            android:id="@+id/tvBestStripNote"
+                            style="@style/Text.MiClima.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_marginHorizontal="16dp"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/best_strip_note" />
+                    </LinearLayout>
+
+                    <!-- Calidad del aire (se oculta si no hay datos) -->
+
+                    <LinearLayout
+                        android:id="@+id/sectionAir"
+                        style="@style/Glass"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/Text.MiClima.GlassTitle"
+                            android:text="@string/section_air" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:id="@+id/tvAqi"
+                                style="@style/Text.MiClima.Headline" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvAqiLevel"
+                                    style="@style/Text.MiClima.BodyStrong"
+                                    android:layout_width="match_parent" />
+
+                                <TextView
+                                    style="@style/Text.MiClima.Label"
+                                    android:layout_width="match_parent"
+                                    android:text="@string/air_index_caption" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <martinlobato.com.ar.clima.ui.AqiBarView
+                            android:id="@+id/aqiBar"
+                            android:layout_width="match_parent"
+                            android:layout_height="16dp"
+                            android:layout_marginVertical="16dp" />
+
+                        <LinearLayout
+                            android:id="@+id/gridAir"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+
+                    <!-- Nieve y cordillera -->
+
+                    <LinearLayout
+                        android:id="@+id/sectionSnow"
+                        style="@style/Glass"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/Text.MiClima.GlassTitle"
+                            android:text="@string/section_snow" />
+
+                        <martinlobato.com.ar.clima.ui.SnowLineView
+                            android:id="@+id/snowLine"
+                            android:layout_width="match_parent"
+                            android:layout_height="112dp" />
+
+                        <LinearLayout
+                            android:id="@+id/gridSnow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="vertical" />
+
+                        <TextView
+                            android:id="@+id/tvSnowNote"
+                            style="@style/Text.MiClima.Caption"
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="16dp" />
+                    </LinearLayout>
+
+                    <!-- Mar (solo si el lugar tiene costa) -->
+
+                    <LinearLayout
+                        android:id="@+id/sectionSea"
+                        style="@style/Glass"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/Text.MiClima.GlassTitle"
+                            android:text="@string/section_sea" />
+
+                        <martinlobato.com.ar.clima.ui.WaveView
+                            android:id="@+id/waveView"
+                            android:layout_width="match_parent"
+                            android:layout_height="72dp" />
+
+                        <LinearLayout
+                            android:id="@+id/gridSea"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+
+                    <!-- Sol -->
+
+                    <LinearLayout
+                        android:id="@+id/cardSun"
+                        style="@style/Glass">
+
+                        <TextView
+                            style="@style/Text.MiClima.GlassTitle"
+                            android:text="@string/section_sun" />
+
+                        <martinlobato.com.ar.clima.ui.SunArcView
+                            android:id="@+id/sunArc"
+                            android:layout_width="match_parent"
+                            android:layout_height="112dp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:layout_marginTop="8dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:gravity="start"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvSunriseLabel"
+                                    style="@style/Text.MiClima.Label"
+                                    android:text="@string/label_sunrise_long" />
+
+                                <TextView
+                                    android:id="@+id/tvSunrise"
+                                    style="@style/Text.MiClima.Title" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:gravity="end"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvSunsetLabel"
+                                    style="@style/Text.MiClima.Label"
+                                    android:text="@string/label_sunset_long" />
+
+                                <TextView
+                                    android:id="@+id/tvSunset"
+                                    style="@style/Text.MiClima.Title" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/gridSun"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:orientation="vertical" />
+                    </LinearLayout>
+
+                    <!-- Luna (calculada en el teléfono) -->
+
+                    <LinearLayout
+                        android:id="@+id/cardMoon"
+                        style="@style/Glass">
+
+                        <TextView
+                            style="@style/Text.MiClima.GlassTitle"
+                            android:text="@string/section_moon" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
 
                             <martinlobato.com.ar.clima.ui.MoonPhaseView
                                 android:id="@+id/moonPhase"
-                                android:layout_width="110dp"
-                                android:layout_height="110dp" />
+                                android:layout_width="96dp"
+                                android:layout_height="96dp" />
 
-                            <TextView
-                                android:id="@+id/tvMoonPhase"
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="10dp"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
+                                android:layout_marginStart="24dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/tvMoonIllumination"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13sp" />
-                        </LinearLayout>
+                                <TextView
+                                    android:id="@+id/tvMoonPhase"
+                                    style="@style/Text.MiClima.Title"
+                                    android:layout_width="match_parent" />
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="start"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvMoonFirstLabel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/label_moonrise_long"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13sp" />
-
-                            <TextView
-                                android:id="@+id/tvMoonFirst"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="28sp"
-                                android:textStyle="bold" />
+                                <TextView
+                                    android:id="@+id/tvMoonIllumination"
+                                    style="@style/Text.MiClima.Label"
+                                    android:layout_width="match_parent" />
+                            </LinearLayout>
                         </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="14dp"
-                            android:gravity="start"
-                            android:orientation="vertical">
+                            android:baselineAligned="false"
+                            android:layout_marginTop="16dp">
 
-                            <TextView
-                                android:id="@+id/tvMoonSecondLabel"
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:text="@string/label_moonset_long"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13sp" />
+                                android:gravity="start"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/tvMoonSecond"
-                                android:layout_width="wrap_content"
+                                <TextView
+                                    android:id="@+id/tvMoonFirstLabel"
+                                    style="@style/Text.MiClima.Label"
+                                    android:text="@string/label_moonrise_long" />
+
+                                <TextView
+                                    android:id="@+id/tvMoonFirst"
+                                    style="@style/Text.MiClima.Title" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="28sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
+                                android:gravity="end"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
+                                <TextView
+                                    android:id="@+id/tvMoonSecondLabel"
+                                    style="@style/Text.MiClima.Label"
+                                    android:text="@string/label_moonset_long" />
+
+                                <TextView
+                                    android:id="@+id/tvMoonSecond"
+                                    style="@style/Text.MiClima.Title" />
+                            </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
 
-                </com.google.android.material.card.MaterialCardView>
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        style="@style/Text.MiClima.Caption"
+                        android:layout_width="match_parent"
+                        android:gravity="center"
+                        android:layout_marginHorizontal="24dp"
+                        android:layout_marginTop="8dp" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="20dp"
-                    android:gravity="center"
-                    android:text="@string/attribution"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="11.5sp" />
-
-            </LinearLayout>
-
-        </FrameLayout>
-
-    </androidx.core.widget.NestedScrollView>
-
-</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+                    <TextView
+                        style="@style/Text.MiClima.Caption"
+                        android:layout_width="match_parent"
+                        android:gravity="center"
+                        android:layout_marginBottom="16dp"
+                        android:layout_marginHorizontal="24dp"
+                        android:text="@string/attribution" />
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</FrameLayout>

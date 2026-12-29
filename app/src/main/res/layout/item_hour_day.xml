@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="56dp"
     android:layout_height="match_parent"
-    android:paddingHorizontal="5dp"
-    android:paddingVertical="12dp">
+    android:paddingHorizontal="8dp"
+    android:paddingVertical="16dp">
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:cardBackgroundColor="?attr/colorPrimaryContainer"
-        app:cardCornerRadius="14dp"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+        app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="0dp">
 
@@ -25,17 +25,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:textAllCaps="true"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textSize="11sp" />
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvDayNumber"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:textSize="18sp"
+                android:layout_marginTop="4dp"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
         </LinearLayout>

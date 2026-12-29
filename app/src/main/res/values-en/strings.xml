@@ -343,15 +343,32 @@
     <string name="rain_soon_from">Rain likely from %1$s · %2$s in total</string>
     <string name="best_strip_note">Green: good conditions · red: poor. Framed: the best window.</string>
     <string name="fmt_freezing_label">0 °C · %1$s</string>
-    <string name="fmt_rain_drop">💧%1$s</string>
     <string name="label_sun_moon">Sun and moon</string>
     <string name="place_no_data">No data yet</string>
     <string name="palette_auto_desc">Wallpaper colors</string>
-    <string name="fmt_sunrise_short">☀ Rises %1$s</string>
+    <string name="fmt_sunrise_short">Rises %1$s</string>
     <string name="fmt_sunset_short">Sets %1$s</string>
     <string name="fmt_moon_times">Rises %1$s · sets %2$s</string>
-    <string name="highlight_rain_now">💧 It is raining</string>
-    <string name="highlight_rain_at">💧 Rain from %1$s (%2$s)</string>
-    <string name="highlight_alert">⚠ %1$s: up to %2$s, from %3$s</string>
+    <string name="highlight_alert">%1$s: up to %2$s, from %3$s</string>
     <string name="highlight_now">now</string>
+
+    <!-- Rediseño: cielo, frase destacada y créditos -->
+    <string name="headline_rain_from">Rain likely from %1$s</string>
+    <string name="headline_rain_until">Rain stops around %1$s</string>
+    <string name="headline_rain_all_day">Rain for the next 24 hours</string>
+    <string name="headline_snow_from">Snow likely from %1$s</string>
+    <string name="headline_snow_until">Snow stops around %1$s</string>
+    <string name="headline_snow_all_day">Snow for the next 24 hours</string>
+    <string name="headline_rain_tomorrow">Rain possible tomorrow</string>
+    <string name="headline_dry_until">No rain until %1$s</string>
+    <string name="headline_dry">No rain in sight</string>
+    <string name="headline_sunset">Sunset in %1$d min</string>
+    <string name="headline_sunrise">Sunrise in %1$d min</string>
+    <string name="days_all">See all %1$d days</string>
+    <string name="days_less">See fewer</string>
+    <string name="theme_mode_note">Home always shows the sky of each place</string>
+    <string name="credits_title">Photo credits</string>
+    <string name="credits_subtitle">Authors and licenses</string>
+    <string name="credits_intro">Photos are cropped and retouched for this app. Each one keeps its author’s license.</string>
+    <string name="action_back">Back</string>
 </resources>

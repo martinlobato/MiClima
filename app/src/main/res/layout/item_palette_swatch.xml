@@ -37,9 +37,9 @@
         android:id="@+id/swatchLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="11.5sp"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
 </LinearLayout>

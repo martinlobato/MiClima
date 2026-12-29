@@ -435,7 +435,7 @@ public class ModelCompareActivity extends AppCompatActivity {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(Math.round(44 * density));
+            row.setMinimumHeight(Math.round(48 * density));
             row.setPadding(Math.round(16 * density), 0, Math.round(16 * density), 0);
 
             View dot = new View(this);
@@ -444,21 +444,21 @@ public class ModelCompareActivity extends AppCompatActivity {
             circle.setColor(MODEL_COLORS[m % MODEL_COLORS.length]);
             dot.setBackground(circle);
             LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(
-                    Math.round(12 * density), Math.round(12 * density));
-            dotParams.setMarginEnd(Math.round(12 * density));
+                    Math.round(8 * density), Math.round(8 * density));
+            dotParams.setMarginEnd(Math.round(8 * density));
             row.addView(dot, dotParams);
 
             TextView name = new TextView(this);
             name.setText(ModelComparison.MODELS[m].label);
             name.setTextColor(onSurface);
-            name.setTextSize(14.5f);
+            name.setTextSize(16);
             name.setTypeface(name.getTypeface(), Typeface.BOLD);
             row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             TextView val = new TextView(this);
             val.setText(value);
             val.setTextColor(Fmt.DASH.equals(value) ? variant : onSurface);
-            val.setTextSize(14.5f);
+            val.setTextSize(16);
             row.addView(val);
 
             binding.listModels.addView(row);

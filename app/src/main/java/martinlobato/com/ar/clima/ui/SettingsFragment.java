@@ -2,6 +2,7 @@ package martinlobato.com.ar.clima.ui;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -71,6 +72,8 @@ public class SettingsFragment extends Fragment {
         setupUnits();
         setupData();
         setupRainAlert();
+        binding.rowCredits.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), CreditsActivity.class)));
         binding.rowAlerts.setOnClickListener(v ->
                 startActivity(new android.content.Intent(requireContext(), AlertsActivity.class)));
         setupThemeMode();

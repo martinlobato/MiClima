@@ -70,7 +70,11 @@ public class HomeScreenTest {
                 assertTrue("horas en la tira: " + items, items >= 15 * 24 + 15);
                 assertTrue(items <= 16 * 24 + 15);
 
-                assertEquals(TestData.DAYS, ((LinearLayout) a.findViewById(R.id.listDaily)).getChildCount());
+                LinearLayout days = a.findViewById(R.id.listDaily);
+                assertEquals(8, days.getChildCount());
+                a.findViewById(R.id.btnAllDays).performClick();
+                assertEquals(TestData.DAYS, days.getChildCount());
+                a.findViewById(R.id.btnAllDays).performClick();
                 assertEquals(5, ((LinearLayout) a.findViewById(R.id.gridDetails)).getChildCount());
                 // Calidad del aire de la caché: AQI 64 = moderada.
                 assertEquals(View.VISIBLE, a.findViewById(R.id.sectionAir).getVisibility());
