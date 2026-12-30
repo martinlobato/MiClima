@@ -25,8 +25,10 @@ import java.util.Random;
  */
 final class SceneArt {
 
-    private static final float W = 390;
-    private static final float H = 844;
+    static final float W = 390;
+    static final float H = 844;
+    /** Medio lado del recorte cuadrado de {@link #body}, con lugar para el resplandor. */
+    static final float BODY_HALF = 230;
     /** Cumbres principales de la cordillera (x, y). */
     private static final float[][] PEAKS = {{-20, 470}, {35, 425}, {80, 452}, {138, 352}, {178, 398},
             {214, 372}, {262, 430}, {312, 392}, {352, 436}, {410, 410}};
@@ -37,7 +39,13 @@ final class SceneArt {
     /** Cuánto se sube el paisaje para que las cumbres asomen por encima de las tarjetas. */
     private static final float LIFT = 34;
 
-    private final Canvas canvas;
+    /** Qué parte se dibuja: todo, lo que va detrás del sol o la luna, o lo que va delante. */
+    private enum Part { ALL, BACK, FRONT }
+
+    private Canvas canvas;
+    private Part part = Part.ALL;
+    /** Lienzo del otro lado del astro: el que no corresponde a la parte pedida se descarta. */
+    private Canvas after;
     private final SkyMoment moment;
     /** Recorte apaisado (Lugares y widgets): el sol y la luna van más chicos y dentro de la franja. */
     private final boolean card;
@@ -59,11 +67,48 @@ final class SceneArt {
         return out;
     }
 
+    /** Media escena sin el sol ni la luna: la de atrás o, transparente donde no hay nada, la de adelante. */
+    @WorkerThread
+    static Bitmap layer(Scene scene, int width, boolean front) {
+        Bitmap out = Bitmap.createBitmap(width, Math.round(width * H / W), Bitmap.Config.ARGB_8888);
+        Canvas real = new Canvas(out);
+        real.scale(width / W, width / W);
+        Canvas discard = new Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888));
+        SceneArt art = new SceneArt(front ? discard : real, SkyMoment.DEFAULT, false);
+        art.part = front ? Part.FRONT : Part.BACK;
+        art.after = front ? real : discard;
+        art.draw(scene);
+        return out;
+    }
+
+    /** Solo el sol o la luna de una escena, centrado; {@code width} es el ancho de la escena entera. */
+    static Bitmap body(Scene scene, float phase, boolean southern, int width) {
+        float scale = width / W;
+        int side = Math.round(2 * BODY_HALF * scale);
+        Bitmap out = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        canvas.scale(scale, scale);
+        SceneArt art = new SceneArt(canvas, new SkyMoment(0.5f, 0.5f, phase, southern), false);
+        boolean moon = scene == Scene.NIGHT || scene == Scene.NIGHT_CLOUDY;
+        float[] at = art.spot(moon ? art.moment.moon : art.moment.sun);
+        canvas.translate(BODY_HALF - at[0], BODY_HALF - at[1]);
+        if (moon) art.moon();
+        else art.sun(scene);
+        return out;
+    }
+
+    /** Límite entre lo de atrás y lo de adelante; true si acá no hay que dibujar el astro. */
+    private boolean split() {
+        if (part == Part.ALL) return false;
+        canvas = after;
+        return true;
+    }
+
     private void draw(Scene scene) {
         switch (scene) {
             case DAY:
                 sky(0xFF12498A, 0f, 0xFF2B74B8, 0.36f, 0xFFA9D4EE, 0.52f);
-                sun(0xFFE2F0FB, 0.42f, 0xFFFFF3C8);
+                sun(scene);
                 cloud(150, 326, 0.55f, 0xFFFFFFFF, 0xFFCFE3F2, 0.9f, 3);
                 cloud(40, 348, 0.4f, 0xFFFFFFFF, 0xFFCFE3F2, 0.8f, 5);
                 land(0xFF8FB6D3, 0xFF5F7F9D, 0xFF2F5479, 0xFFF7FBFF, 432, 0xFFCFE5F2, 0.5f,
@@ -71,7 +116,7 @@ final class SceneArt {
                 break;
             case PARTLY:
                 sky(0xFF1A5292, 0f, 0xFF3A7DBB, 0.36f, 0xFFB5D8EC, 0.52f);
-                sun(0xFFE2F0FB, 0.42f, 0xFFFFF3C8);
+                sun(scene);
                 cloud(338, 196, 0.8f, 0xFFF4F9FD, 0xFFB9D0E2, 0.96f, 9);
                 cloud(52, 330, 0.72f, 0xFFFFFFFF, 0xFFBFD6E7, 0.95f, 4);
                 cloud(232, 330, 0.55f, 0xFFFFFFFF, 0xFFC6DCEB, 0.92f, 7);
@@ -87,7 +132,7 @@ final class SceneArt {
                 break;
             case DAWN:
                 sky(0xFF3E5E96, 0f, 0xFF8E8FBE, 0.26f, 0xFFFFCFAE, 0.51f);
-                sun(0xFFFFE2A6, 0.8f, 0xFFFFF4D2);
+                sun(scene);
                 streak(96, 330, 110, 5, 0xFFFFD3C2, 0.8f);
                 streak(60, 344, 76, 4, 0xFFFFC2B4, 0.7f);
                 streak(300, 300, 96, 4, 0xFFF3B9BE, 0.6f);
@@ -97,7 +142,7 @@ final class SceneArt {
                 break;
             case DUSK:
                 sky(0xFF33285E, 0f, 0xFF6B3A76, 0.2f, 0xFFA94766, 0.36f, 0xFFFFB36B, 0.5f);
-                sun(0xFFFFD27A, 0.75f, 0xFFFFF0C0);
+                sun(scene);
                 streak(300, 346, 110, 5, 0xFFFFB08A, 0.8f);
                 streak(340, 358, 80, 4, 0xFFFF9D86, 0.8f);
                 streak(90, 350, 100, 4, 0xFFFFC48F, 0.6f);
@@ -189,10 +234,21 @@ final class SceneArt {
      * hemisferio sur salen por la derecha; en el norte, al revés.
      */
     private float[] spot(float progress) {
-        float side = moment.southern ? progress : 1 - progress;
+        return spot(progress, moment.southern, card);
+    }
+
+    static float[] spot(float progress, boolean southern, boolean card) {
+        float side = southern ? progress : 1 - progress;
         float height = (float) Math.sin(progress * Math.PI);
         return card ? new float[]{236 - 44 * side, 384 - 74 * height}
                 : new float[]{342 - 74 * side, HORIZON - ARC * height};
+    }
+
+    private void sun(Scene scene) {
+        if (split()) return;
+        if (scene == Scene.DAWN) sun(0xFFFFE2A6, 0.8f, 0xFFFFF4D2);
+        else if (scene == Scene.DUSK) sun(0xFFFFD27A, 0.75f, 0xFFFFF0C0);
+        else sun(0xFFE2F0FB, 0.42f, 0xFFFFF3C8);
     }
 
     private void sun(int halo, float alpha, int disc) {
@@ -272,6 +328,7 @@ final class SceneArt {
 
     /** Luna con la parte iluminada de esa noche; no se dibuja si está bajo el horizonte. */
     private void moon() {
+        if (split()) return;
         if (Float.isNaN(moment.moon)) return;
         float[] at = spot(moment.moon);
         float x = at[0];

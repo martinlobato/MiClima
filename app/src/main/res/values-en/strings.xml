@@ -378,4 +378,13 @@
     <string name="sky_style_photos">Photos</string>
     <string name="sky_style_drawn">Drawings</string>
     <string name="sky_style_note">Both change with the weather and time. In the drawings, the sun also follows the hour and the moon shows its real phase</string>
+    <string name="demo_title">Drawings demo</string>
+    <string name="demo_subtitle">A year of sun, moon and weather in motion</string>
+    <string name="demo_play">Play</string>
+    <string name="demo_pause">Pause</string>
+    <string name="demo_close">Close demo</string>
+    <string name="demo_date">Demo date</string>
+    <string name="demo_minute">1 min</string>
+    <string name="demo_minute_desc">Year in one minute</string>
+    <string name="demo_loading">Preparing the drawings…</string>
 </resources>

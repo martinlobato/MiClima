@@ -29,6 +29,12 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
   según el hemisferio). Van siempre a la derecha para no quedar detrás de la temperatura. Cada
   `Scene` tiene un `Look` (tonos y opacidades) para la foto y otro para el dibujo; `SceneArtTest`
   revisa el contraste de los dibujos y los guarda en `screenshots/art/`.
+- Demo (`ui/DemoActivity`, desde Ajustes): un año que corre solo desde hoy en el lugar elegido, con el
+  bloque de arriba de Inicio. `ui/DemoYear` es el libreto (sol y luna reales; clima y temperatura
+  inventados, nieve solo en invierno), `ui/DemoClock` el reloj (1× = 6 s por día, hasta 16×, y "1 min"
+  que muestra un día de cada doce) y `ui/DemoSkyView` anima dos capas por escena (`SceneArt.layer`)
+  con el astro en el medio (`SceneArt.body`). No pasar de 16×: día y noche parpadearían más de 3
+  veces por segundo.
 - `ui/SkyView` dibuja foto, velo, efecto (`ui/SkyEffects`: lluvia, nieve, rayos y niebla, función del
   tiempo) y el vidrio de cada tarjeta. Las tarjetas son vistas transparentes con
   `android:tag="@string/glass_tag"` (o `glass_alert_tag`, ámbar): para sumar una, usar

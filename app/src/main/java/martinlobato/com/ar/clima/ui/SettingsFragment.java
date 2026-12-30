@@ -72,6 +72,8 @@ public class SettingsFragment extends Fragment {
         setupUnits();
         setupData();
         setupRainAlert();
+        binding.rowDemo.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), DemoActivity.class)));
         binding.rowCredits.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), CreditsActivity.class)));
         binding.rowAlerts.setOnClickListener(v ->

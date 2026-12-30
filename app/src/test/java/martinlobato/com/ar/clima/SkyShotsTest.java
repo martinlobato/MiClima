@@ -124,6 +124,39 @@ public class SkyShotsTest {
         }
     }
 
+    /** La demo recorre el año: capturas de momentos distintos y controles. */
+    @Test
+    public void demo() throws Exception {
+        TestData.writeCache(ctx);
+        double[] times = {0.29, 0.5, 0.86, 0.97, 4.5, 10.7, 188.5, 7.4, 23.99};
+        try (ActivityScenario<martinlobato.com.ar.clima.ui.DemoActivity> scenario =
+                     ActivityScenario.launch(martinlobato.com.ar.clima.ui.DemoActivity.class)) {
+            for (int i = 0; i < times.length; i++) {
+                final double t = times[i];
+                final boolean[] ready = new boolean[1];
+                scenario.onActivity(a -> a.seekTo(t));
+                for (int n = 0; n < 400 && !ready[0]; n++) {
+                    settle(1);
+                    scenario.onActivity(a -> ready[0] = a.isReady());
+                }
+                assertTrue("no se preparó " + t, ready[0]);
+                final int shot = i;
+                scenario.onActivity(a -> {
+                    a.seekTo(t);
+                    TestData.saveScreenshot(a.getWindow().getDecorView(), "demo-" + shot);
+                });
+            }
+            scenario.onActivity(a -> {
+                com.google.android.material.button.MaterialButtonToggleGroup speeds = a.findViewById(R.id.toggleSpeed);
+                assertEquals(R.id.btnSpeed4, speeds.getCheckedButtonId());
+                View play = a.findViewById(R.id.btnPlay);
+                CharSequence before = play.getContentDescription();
+                play.performClick();
+                org.junit.Assert.assertNotEquals(before, play.getContentDescription());
+            });
+        }
+    }
+
     /** El contenido deja libres las barras del sistema y la foto pasa por detrás. */
     @Test
     public void leavesRoomForSystemBars() throws Exception {

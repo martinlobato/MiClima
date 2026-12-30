@@ -410,4 +410,13 @@
     <string name="sky_style_photos">Fotos</string>
     <string name="sky_style_drawn">Dibujos</string>
     <string name="sky_style_note">Los dos cambian según el clima y la hora. En los dibujos, además, el sol sigue la hora y la luna muestra su fase real</string>
+    <string name="demo_title">Demo de los dibujos</string>
+    <string name="demo_subtitle">Un año de sol, luna y clima en movimiento</string>
+    <string name="demo_play">Reproducir</string>
+    <string name="demo_pause">Pausar</string>
+    <string name="demo_close">Cerrar la demo</string>
+    <string name="demo_date">Fecha de la demo</string>
+    <string name="demo_minute">1 min</string>
+    <string name="demo_minute_desc">Año en un minuto</string>
+    <string name="demo_loading">Preparando los dibujos…</string>
 </resources>
