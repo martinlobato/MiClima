@@ -374,4 +374,8 @@
     <string name="places_reorder">Drag to reorder</string>
     <string name="places_move_up">Move up</string>
     <string name="places_move_down">Move down</string>
+    <string name="sky_style_label">Sky background</string>
+    <string name="sky_style_photos">Photos</string>
+    <string name="sky_style_drawn">Drawings</string>
+    <string name="sky_style_note">Both change with the weather and time. In the drawings, the sun also follows the hour and the moon shows its real phase</string>
 </resources>

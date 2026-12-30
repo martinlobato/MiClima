@@ -406,4 +406,8 @@
     <string name="places_reorder">Arrastrar para reordenar</string>
     <string name="places_move_up">Subir</string>
     <string name="places_move_down">Bajar</string>
+    <string name="sky_style_label">Fondo del cielo</string>
+    <string name="sky_style_photos">Fotos</string>
+    <string name="sky_style_drawn">Dibujos</string>
+    <string name="sky_style_note">Los dos cambian según el clima y la hora. En los dibujos, además, el sol sigue la hora y la luna muestra su fase real</string>
 </resources>

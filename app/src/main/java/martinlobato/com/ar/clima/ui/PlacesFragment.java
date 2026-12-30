@@ -221,8 +221,8 @@ public class PlacesFragment extends Fragment {
     }
 
     /** Pone de fondo la foto del clima actual de cada lugar cuando termina de cargar. */
-    private void showPhoto(final ItemPlaceBinding row, final Scene scene) {
-        ScenePhotos.async(() -> ScenePhotos.card(appCtx, scene), photo -> {
+    private void showPhoto(final ItemPlaceBinding row, final Scene scene, final SkyMoment moment) {
+        ScenePhotos.async(() -> ScenePhotos.card(appCtx, scene, moment), photo -> {
             if (binding == null) return;
             row.placeBody.setBackground(new CoverDrawable(photo, appCtx.getResources().getDimension(R.dimen.radius_card)));
         });
@@ -305,7 +305,7 @@ public class PlacesFragment extends Fragment {
                 if (Double.isNaN(f.hourly.temp[i])) continue;
                 row.tvPlaceTemp.setText(uf.temp(f.hourly.temp[i]));
                 row.tvPlaceTemp.setVisibility(View.VISIBLE);
-                showPhoto(row, Scene.now(f, now));
+                showPhoto(row, Scene.now(f, now), SkyMoment.now(f, now));
                 row.ivPlaceWeather.setImageResource(WeatherCode.icon(f.hourly.code[i], f.hourly.isDay[i]));
                 row.ivPlaceWeather.setContentDescription(getString(WeatherCode.description(f.hourly.code[i])));
                 row.ivPlaceWeather.setVisibility(View.VISIBLE);

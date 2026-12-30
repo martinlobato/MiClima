@@ -137,8 +137,9 @@ public class MainActivity extends AppCompatActivity {
 
     /** La barra inferior toma el tono del cielo de la página a la vista. */
     public void showSceneTone(Scene scene) {
+        Scene.Look look = scene.look(this);
         android.graphics.drawable.GradientDrawable bar =
                 (android.graphics.drawable.GradientDrawable) binding.bottomBar.getBackground().mutate();
-        bar.setColor(androidx.core.graphics.ColorUtils.blendARGB(scene.glass, scene.dark, 0.35f));
+        bar.setColor(androidx.core.graphics.ColorUtils.blendARGB(look.glass, look.dark, 0.35f));
     }
 }

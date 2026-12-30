@@ -23,6 +23,12 @@ App Android de clima con **toda la información dentro de la app**: pronóstico 
 - `ui/ScenePhotos` carga las fotos en su propia cola con caché en memoria: la completa, el "vidrio"
   (copia de 72 px desenfocada y teñida; sirve en cualquier versión de Android) y el recorte con
   velo para Lugares y widgets.
+- Fondo elegible en Ajustes (`Prefs.isSkyDrawn`): fotos (por defecto) o dibujos. `ui/SceneArt` dibuja
+  las mismas once escenas con Canvas (390×844, semillas fijas); en ellas el sol va a la altura de la
+  hora y la luna muestra su fase y sólo aparece si salió (`ui/SkyMoment`, con `Moon.times`, espejado
+  según el hemisferio). Van siempre a la derecha para no quedar detrás de la temperatura. Cada
+  `Scene` tiene un `Look` (tonos y opacidades) para la foto y otro para el dibujo; `SceneArtTest`
+  revisa el contraste de los dibujos y los guarda en `screenshots/art/`.
 - `ui/SkyView` dibuja foto, velo, efecto (`ui/SkyEffects`: lluvia, nieve, rayos y niebla, función del
   tiempo) y el vidrio de cada tarjeta. Las tarjetas son vistas transparentes con
   `android:tag="@string/glass_tag"` (o `glass_alert_tag`, ámbar): para sumar una, usar

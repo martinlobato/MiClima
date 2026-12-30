@@ -93,6 +93,37 @@ public class SkyShotsTest {
         }
     }
 
+    /** Se eligen los dibujos en Ajustes y Inicio, Lugares y el widget pasan a usarlos. */
+    @Test
+    public void drawnSkyChosenInSettings() throws Exception {
+        TestData.writeCache(ctx);
+        try (ActivityScenario<SettingsActivity> scenario = ActivityScenario.launch(SettingsActivity.class)) {
+            scenario.onActivity(a -> {
+                com.google.android.material.button.MaterialButtonToggleGroup group = a.findViewById(R.id.toggleSkyStyle);
+                assertEquals(R.id.btnSkyPhotos, group.getCheckedButtonId());
+                a.findViewById(R.id.btnSkyDrawn).performClick();
+                group.getParent().requestChildFocus(group, group);
+            });
+            settle(2);
+            scenario.onActivity(a -> TestData.saveScreenshot(a.getWindow().getDecorView(), "settings-sky"));
+        }
+        assertTrue(Prefs.isSkyDrawn(ctx));
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            waitForPhoto(scenario);
+            for (final Scene scene : Scene.values()) {
+                scenario.onActivity(a -> a.<SkyView>findViewById(R.id.sky).setScene(scene));
+                waitForPhoto(scenario);
+                scenario.onActivity(a -> TestData.saveScreenshot(
+                        a.getWindow().getDecorView(), "drawn-" + scene.name().toLowerCase()));
+            }
+        }
+        try (ActivityScenario<martinlobato.com.ar.clima.ui.PlacesActivity> scenario =
+                     ActivityScenario.launch(martinlobato.com.ar.clima.ui.PlacesActivity.class)) {
+            settle(20);
+            scenario.onActivity(a -> TestData.saveScreenshot(a.getWindow().getDecorView(), "drawn-places"));
+        }
+    }
+
     /** El contenido deja libres las barras del sistema y la foto pasa por detrás. */
     @Test
     public void leavesRoomForSystemBars() throws Exception {

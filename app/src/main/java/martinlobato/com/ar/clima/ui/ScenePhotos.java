@@ -21,10 +21,11 @@ import androidx.core.graphics.ColorUtils;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import martinlobato.com.ar.clima.Prefs;
 import martinlobato.com.ar.clima.util.BackgroundExecutor;
 
 /**
- * Fotos de {@link Scene} listas para dibujar, con caché en memoria: la foto completa, su copia
+ * Fondos de {@link Scene} (foto o dibujo) listos para usar, con caché en memoria: el completo, su copia
  * desenfocada y teñida (el "vidrio" de las tarjetas) y el recorte apaisado con velo que usan
  * Lugares, el detalle de día y los widgets.
  */
@@ -42,23 +43,30 @@ public final class ScenePhotos {
         }
     }
 
+    /** Ancho de las fotos en drawable-nodpi; los dibujos se hacen igual. */
+    private static final int FULL_WIDTH = 1080;
     private static final int GLASS_WIDTH = 72;
     /** Alto del recorte de tarjeta respecto de su ancho. */
     private static final float CARD_RATIO = 0.52f;
 
-    private static final LruCache<Scene, Sky> SKIES = new LruCache<Scene, Sky>(
+    private static final LruCache<String, Sky> SKIES = new LruCache<String, Sky>(
             (int) Math.min(48L << 20, Runtime.getRuntime().maxMemory() / 6)) {
         @Override
-        protected int sizeOf(@NonNull Scene key, @NonNull Sky value) {
+        protected int sizeOf(@NonNull String key, @NonNull Sky value) {
             return value.photo.getByteCount() + value.glass.getByteCount();
         }
     };
-    private static final LruCache<Scene, Bitmap> CARDS = new LruCache<>(Scene.values().length);
+    private static final LruCache<String, Bitmap> CARDS = new LruCache<>(Scene.values().length);
 
     /** Cola propia: la de BackgroundExecutor puede estar esperando a la red. */
     private static final ExecutorService DECODER = Executors.newSingleThreadExecutor();
 
     private ScenePhotos() {
+    }
+
+    /** La foto y el dibujo de una escena se guardan por separado. */
+    private static String key(Scene scene, SkyMoment moment, boolean drawn) {
+        return drawn ? scene.name() + "_drawn" + moment.key(scene) : scene.name();
     }
 
     /** Prepara una foto en segundo plano y la entrega en el hilo principal. */
@@ -80,48 +88,55 @@ public final class ScenePhotos {
 
     /** La escena si ya está en memoria (para dibujar sin parpadeo); null si hay que cargarla. */
     @Nullable
-    public static Sky cached(Scene scene) {
-        return SKIES.get(scene);
+    static Sky cached(Scene scene, SkyMoment moment, boolean drawn) {
+        return SKIES.get(key(scene, moment, drawn));
     }
 
     @WorkerThread
-    public static Sky load(Context context, Scene scene) {
-        Sky sky = SKIES.get(scene);
+    static Sky load(Context context, Scene scene, SkyMoment moment, boolean drawn) {
+        Sky sky = SKIES.get(key(scene, moment, drawn));
         if (sky != null) return sky;
         Resources res = context.getResources();
-        BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inScaled = false;
         // En pantallas angostas alcanza con la mitad de la resolución.
-        options.inSampleSize = res.getDisplayMetrics().widthPixels <= 600 ? 2 : 1;
-        Bitmap photo = tinted(BitmapFactory.decodeResource(res, scene.photo, options), scene);
-        sky = new Sky(photo, glass(photo, scene));
-        SKIES.put(scene, sky);
+        Bitmap photo = background(context, scene, moment, drawn,
+                res.getDisplayMetrics().widthPixels <= 600 ? 2 : 1, false);
+        sky = new Sky(photo, glass(photo, scene.look(drawn)));
+        SKIES.put(key(scene, moment, drawn), sky);
         return sky;
     }
 
     /** Recorte apaisado de la foto con un velo oscuro, para poner texto blanco encima. */
     @WorkerThread
-    public static Bitmap card(Context context, Scene scene) {
-        Bitmap card = CARDS.get(scene);
+    public static Bitmap card(Context context, Scene scene, SkyMoment moment) {
+        boolean drawn = Prefs.isSkyDrawn(context);
+        Bitmap card = CARDS.get(key(scene, moment, drawn));
         if (card != null) return card;
-        BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inScaled = false;
-        options.inSampleSize = 2;
-        Bitmap photo = tinted(BitmapFactory.decodeResource(context.getResources(), scene.photo, options), scene);
+        Scene.Look look = scene.look(drawn);
+        Bitmap photo = background(context, scene, moment, drawn, 2, true);
         int w = photo.getWidth();
         int h = Math.round(w * CARD_RATIO);
-        int top = Math.min(photo.getHeight() - h, Math.round(photo.getHeight() * scene.cropTop));
+        int top = Math.min(photo.getHeight() - h, Math.round(photo.getHeight() * look.cropTop));
         card = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(card);
         canvas.drawBitmap(photo, new Rect(0, top, w, top + h), new Rect(0, 0, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
         Paint veil = new Paint();
         // El velo cubre lo que le falta a la foto para dar contraste: más en las fotos claras.
-        float strong = Math.min(0.88f, scene.glassAlpha + 0.1f);
+        float strong = Math.min(0.88f, look.glassAlpha + 0.1f);
         veil.setShader(new LinearGradient(0, 0, w, 0,
-                withAlpha(scene.dark, strong), withAlpha(scene.dark, scene.glassAlpha), Shader.TileMode.CLAMP));
+                withAlpha(look.dark, strong), withAlpha(look.dark, look.glassAlpha), Shader.TileMode.CLAMP));
         canvas.drawRect(0, 0, w, h, veil);
-        CARDS.put(scene, card);
+        CARDS.put(key(scene, moment, drawn), card);
         return card;
+    }
+
+    /** Fondo completo, foto o dibujo, a 1/{@code sample} del tamaño original. */
+    private static Bitmap background(Context context, Scene scene, SkyMoment moment, boolean drawn,
+                                     int sample, boolean card) {
+        if (drawn) return SceneArt.paint(scene, moment, FULL_WIDTH / sample, card);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inScaled = false;
+        options.inSampleSize = sample;
+        return tinted(BitmapFactory.decodeResource(context.getResources(), scene.photo, options), scene);
     }
 
     static int withAlpha(int color, float alpha) {
@@ -143,7 +158,7 @@ public final class ScenePhotos {
      * Desenfoque barato: se achica muchísimo, se promedia y después se estira al dibujar. Sirve en
      * cualquier versión de Android porque el fondo no se mueve.
      */
-    private static Bitmap glass(Bitmap photo, Scene scene) {
+    private static Bitmap glass(Bitmap photo, Scene.Look look) {
         int w = GLASS_WIDTH;
         int h = Math.max(1, Math.round(w * photo.getHeight() / (float) photo.getWidth()));
         Bitmap small = photo;
@@ -160,7 +175,7 @@ public final class ScenePhotos {
             px = transpose(px, h, w);
         }
         for (int i = 0; i < px.length; i++) {
-            px[i] = ColorUtils.blendARGB(px[i] | 0xFF000000, scene.glass, scene.glassAlpha);
+            px[i] = ColorUtils.blendARGB(px[i] | 0xFF000000, look.glass, look.glassAlpha);
         }
         return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
     }

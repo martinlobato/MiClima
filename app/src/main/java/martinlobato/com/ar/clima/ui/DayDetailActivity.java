@@ -310,9 +310,10 @@ public class DayDetailActivity extends AppCompatActivity {
     private void updateTopBar() {
         Scene scene = binding.daySky.getScene();
         if (scene == null) return;
+        Scene.Look look = scene.look(this);
         float covered = Math.min(1f, binding.scroll.getScrollY() / (float) dp(96));
         binding.topBar.setBackgroundColor(ScenePhotos.withAlpha(
-                ColorUtils.blendARGB(scene.glass, scene.dark, 0.35f), covered));
+                ColorUtils.blendARGB(look.glass, look.dark, 0.35f), covered));
     }
 
     @Override

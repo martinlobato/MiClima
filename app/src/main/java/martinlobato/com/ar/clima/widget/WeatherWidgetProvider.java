@@ -30,6 +30,7 @@ import martinlobato.com.ar.clima.data.WeatherCode;
 import martinlobato.com.ar.clima.data.WeatherRepository;
 import martinlobato.com.ar.clima.ui.Scene;
 import martinlobato.com.ar.clima.ui.ScenePhotos;
+import martinlobato.com.ar.clima.ui.SkyMoment;
 import martinlobato.com.ar.clima.ui.SkyTheme;
 import martinlobato.com.ar.clima.util.BackgroundExecutor;
 import martinlobato.com.ar.clima.util.UnitFormat;
@@ -155,7 +156,8 @@ public class WeatherWidgetProvider extends AppWidgetProvider {
             // Antes de Android 12 el widget no recorta las esquinas: queda el fondo liso.
             boolean photo = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
             views.setViewVisibility(R.id.widgetPhoto, photo ? View.VISIBLE : View.GONE);
-            if (photo) views.setImageViewBitmap(R.id.widgetPhoto, ScenePhotos.card(context, Scene.now(f, now)));
+            if (photo) views.setImageViewBitmap(R.id.widgetPhoto,
+                    ScenePhotos.card(context, Scene.now(f, now), SkyMoment.now(f, now)));
         }
         // Íconos a color propio; solo el de pantalla de bloqueo va todo en blanco. Un filtro
         // transparente (0) con SRC_ATOP no cambia nada y limpia el que pudiera quedar.

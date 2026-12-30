@@ -76,6 +76,7 @@ public class SettingsFragment extends Fragment {
                 startActivity(new Intent(requireContext(), CreditsActivity.class)));
         binding.rowAlerts.setOnClickListener(v ->
                 startActivity(new android.content.Intent(requireContext(), AlertsActivity.class)));
+        setupSkyStyle();
         setupThemeMode();
         setupThemePalette();
     }
@@ -181,6 +182,16 @@ public class SettingsFragment extends Fragment {
             if (buttonIds[i] == checked) return i;
         }
         return 0;
+    }
+
+    /** Fondo del cielo: fotos o dibujos. Inicio se rearma al volver de Ajustes. */
+    private void setupSkyStyle() {
+        binding.toggleSkyStyle.check(Prefs.isSkyDrawn(appCtx) ? R.id.btnSkyDrawn : R.id.btnSkyPhotos);
+        binding.toggleSkyStyle.addOnButtonCheckedListener((group, id, isChecked) -> {
+            if (!isChecked) return;
+            Prefs.setSkyDrawn(appCtx, id == R.id.btnSkyDrawn);
+            WeatherWidgetProvider.requestUpdate(appCtx);
+        });
     }
 
     private void setupThemeMode() {

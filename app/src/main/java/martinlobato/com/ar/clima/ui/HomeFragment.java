@@ -167,8 +167,8 @@ public class HomeFragment extends Fragment {
                 });
     }
 
-    private void showScene(Scene scene) {
-        binding.sky.setScene(scene);
+    private void showScene(Scene scene, SkyMoment moment) {
+        binding.sky.setScene(scene, moment);
         binding.sky.attachGlass(binding.swipeRefresh, (ViewGroup) binding.scroll.getChildAt(0));
         if (isResumed() && getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).showSceneTone(scene);
@@ -192,6 +192,10 @@ public class HomeFragment extends Fragment {
         super.onResume();
         if (binding == null) return;
         binding.sky.setRunning(true);
+        // El sol y la luna siguieron su camino mientras la app no estaba a la vista.
+        if (forecast != null && binding.sky.getScene() != null) {
+            binding.sky.setScene(binding.sky.getScene(), SkyMoment.now(forecast, System.currentTimeMillis()));
+        }
         if (binding.sky.getScene() != null && getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).showSceneTone(binding.sky.getScene());
         }
@@ -329,7 +333,7 @@ public class HomeFragment extends Fragment {
 
     private void showEmpty(int titleRes, int descRes, boolean askPermission) {
         if (forecast != null) return; // hay datos en pantalla: no taparlos
-        showScene(Scene.DUSK);
+        showScene(Scene.DUSK, SkyMoment.SUNSET);
         binding.content.setVisibility(View.GONE);
         binding.emptyState.setVisibility(View.VISIBLE);
         binding.tvEmptyDetail.setVisibility(View.GONE);
@@ -456,7 +460,7 @@ public class HomeFragment extends Fragment {
         renderDaily(f, dayIdx);
         renderSun(f, dayIdx);
         renderMoon(f, now, dayIdx);
-        showScene(Scene.of(code, isDay, now, d.sunrise[dayIdx], d.sunset[dayIdx]));
+        showScene(Scene.of(code, isDay, now, d.sunrise[dayIdx], d.sunset[dayIdx]), SkyMoment.now(f, now));
     }
 
     // ---------------------------------------------------------------- frase destacada

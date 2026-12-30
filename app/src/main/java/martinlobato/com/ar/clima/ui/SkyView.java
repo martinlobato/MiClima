@@ -21,6 +21,7 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import martinlobato.com.ar.clima.Prefs;
 import martinlobato.com.ar.clima.R;
 
 /**
@@ -55,6 +56,11 @@ public class SkyView extends View {
 
     @Nullable
     private Scene scene;
+    /** Tonos del fondo elegido en Ajustes (foto o dibujo); se leen al cambiar de escena. */
+    private Scene.Look look;
+    /** Fondo pedido, para descartar los que terminan de cargar tarde. */
+    @Nullable
+    private String wanted;
     @Nullable
     private ScenePhotos.Sky sky;
     /** Vista que recorta las tarjetas (el área desplazable) y tarjetas que llevan vidrio. */
@@ -89,19 +95,31 @@ public class SkyView extends View {
         return sky != null;
     }
 
-    public void setScene(final Scene next) {
-        if (next == scene) return;
+    /** Escena sin sol ni luna en un lugar particular: la del resumen de un día. */
+    public void setScene(Scene next) {
+        setScene(next, SkyMoment.DEFAULT);
+    }
+
+    /** {@code moment} ubica el sol y la luna si el cielo es dibujado; con fotos no cambia nada. */
+    public void setScene(final Scene next, final SkyMoment moment) {
+        final boolean drawn = Prefs.isSkyDrawn(getContext());
+        final String key = next.name() + drawn + (drawn ? moment.key(next) : "");
+        if (key.equals(wanted)) return;
+        wanted = key;
+        boolean sameScene = next == scene;
         scene = next;
-        ScenePhotos.Sky ready = ScenePhotos.cached(next);
+        look = next.look(drawn);
+        ScenePhotos.Sky ready = ScenePhotos.cached(next, moment, drawn);
         if (ready != null) {
             show(ready);
             return;
         }
-        sky = null;
+        // Si solo se movió el sol o la luna, queda el dibujo anterior hasta tener el nuevo.
+        if (!sameScene) sky = null;
         invalidate();
         final Context app = getContext().getApplicationContext();
-        ScenePhotos.async(() -> ScenePhotos.load(app, next), loaded -> {
-            if (scene == next) show(loaded);
+        ScenePhotos.async(() -> ScenePhotos.load(app, next, moment, drawn), loaded -> {
+            if (key.equals(wanted)) show(loaded);
         });
     }
 
@@ -166,19 +184,19 @@ public class SkyView extends View {
         int h = getHeight();
         if (w == 0 || h == 0 || scene == null) return;
         if (sky != null) {
-            fit(cover, sky.photo, w, h, scene.cropTop);
-            fit(glassMatrix, sky.glass, w, h, scene.cropTop);
+            fit(cover, sky.photo, w, h, look.cropTop);
+            fit(glassMatrix, sky.glass, w, h, look.cropTop);
             glassPaint.getShader().setLocalMatrix(glassMatrix);
         }
         float veilEnd = Math.min(h, 460 * density);
         // En un encabezado bajo el texto cae sobre lo más cargado de la foto: necesita más velo.
-        float veil = h < 460 * density ? Math.max(scene.veil, scene.glassAlpha) : scene.veil;
+        float veil = h < 460 * density ? Math.max(look.veil, look.glassAlpha) : look.veil;
         veilPaint.setShader(new LinearGradient(0, 0, 0, veilEnd,
-                new int[]{ScenePhotos.withAlpha(scene.dark, veil), ScenePhotos.withAlpha(scene.dark, veil),
-                        ScenePhotos.withAlpha(scene.dark, 0)},
+                new int[]{ScenePhotos.withAlpha(look.dark, veil), ScenePhotos.withAlpha(look.dark, veil),
+                        ScenePhotos.withAlpha(look.dark, 0)},
                 new float[]{0, 0.78f, 1}, Shader.TileMode.CLAMP));
         fadePaint.setShader(new LinearGradient(0, h * 0.5f, 0, h,
-                ScenePhotos.withAlpha(scene.dark, 0), ScenePhotos.withAlpha(scene.dark, 0.72f), Shader.TileMode.CLAMP));
+                ScenePhotos.withAlpha(look.dark, 0), ScenePhotos.withAlpha(look.dark, 0.72f), Shader.TileMode.CLAMP));
     }
 
     /** Cubre {@code w}×{@code h} sin deformar, centrando lo que sobra. */
@@ -196,7 +214,7 @@ public class SkyView extends View {
         if (scene == null) return;
         int w = getWidth();
         int h = getHeight();
-        canvas.drawColor(scene.dark);
+        canvas.drawColor(look.dark);
         if (sky != null) canvas.drawBitmap(sky.photo, cover, photoPaint);
         boolean animate = running && animationsEnabled && SkyEffects.animated(scene.effect) && animatorsOn();
         // Con las animaciones del sistema apagadas queda un cuadro fijo, sin destello.
@@ -207,7 +225,7 @@ public class SkyView extends View {
         canvas.drawRect(0, 0, w, h, veilPaint);
         canvas.drawRect(0, h * 0.5f, w, h, fadePaint);
         // Al desplazar, la foto se apaga para que se lean los títulos que van sin tarjeta.
-        if (scrolled > 0) canvas.drawColor(ScenePhotos.withAlpha(scene.dark, 0.6f * scrolled));
+        if (scrolled > 0) canvas.drawColor(ScenePhotos.withAlpha(look.dark, 0.6f * scrolled));
         if (!behind) effects.draw(canvas, scene.effect, w, h, seconds);
         drawPanes(canvas);
         if (animate) {

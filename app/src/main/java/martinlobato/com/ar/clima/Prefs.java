@@ -43,6 +43,17 @@ public final class Prefs {
     private Prefs() {
     }
 
+    // ---- fondo del cielo
+
+    /** ¿El cielo se muestra dibujado? Si no, con fotos (por defecto). */
+    public static boolean isSkyDrawn(Context context) {
+        return prefs(context).getBoolean("sky_drawn", false);
+    }
+
+    public static void setSkyDrawn(Context context, boolean drawn) {
+        prefs(context).edit().putBoolean("sky_drawn", drawn).apply();
+    }
+
     // ---- alertas configurables
 
     public static boolean isAlertEnabled(Context context, WeatherAlerts.Type type) {

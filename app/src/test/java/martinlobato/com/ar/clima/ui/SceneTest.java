@@ -49,7 +49,9 @@ public class SceneTest {
     public void whiteTextIsReadableOnGlass() {
         // Peor caso: vidrio sobre una zona blanca de la foto; el tono solo ya debe dejar margen.
         for (Scene s : Scene.values()) {
-            assertTrue(s.name(), 1.05 / (luminance(s.glass) + 0.05) >= 4.5);
+            for (boolean drawn : new boolean[]{false, true}) {
+                assertTrue(s.name(), 1.05 / (luminance(s.look(drawn).glass) + 0.05) >= 4.5);
+            }
         }
     }
 
